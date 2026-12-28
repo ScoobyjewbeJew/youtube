@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='5' width='32' height='22' rx='6' fill='%23ff0000'/%3E%3Cpath d='M13 11l9 5-9 5z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --bg-elev: #212121;
+      --bg-elev-2: #272727;
+      --bg-hover: #3f3f3f;
+      --text: #f1f1f1;
+      --text-muted: #aaaaaa;
+      --line: #303030;
+      --red: #ff0000;
+      --blue: #3ea6ff;
+      --chip: #272727;
+      --chip-active: #f1f1f1;
+      --chip-active-text: #0f0f0f;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: Roboto, Arial, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    input { font: inherit; color: inherit; background: none; border: none; outline: none; }
+    img { display: block; }
+
+    /* Header */
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; height: 56px;
+      background: var(--bg); display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; z-index: 100; border-bottom: 1px solid transparent;
+    }
+    .header-left { display: flex; align-items: center; gap: 16px; min-width: 200px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      flex: 0 0 auto;
+    }
+    .icon-btn:hover { background: var(--bg-elev-2); }
+    .icon-btn svg { width: 24px; height: 24px; fill: currentColor; display: block; }
+    .logo { display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
+    .logo-badge {
+      width: 32px; height: 22px; background: var(--red); border-radius: 6px; position: relative; display: inline-block;
+    }
+    .logo-badge::after {
+      content: ''; position: absolute; left: 12px; top: 6px;
+      border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent #fff;
+    }
+    .logo-text { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; position: relative; }
+
+    .header-center { display: flex; align-items: center; gap: 8px; flex: 0 1 732px; margin: 0 24px; }
+    .search-wrap { display: flex; align-items: stretch; flex: 1; min-width: 0; }
+    .search-input-wrap {
+      flex: 1; min-width: 0; display: flex; align-items: center;
+      background: #121212; border: 1px solid #303030; border-right: none;
+      border-radius: 40px 0 0 40px; padding: 0 16px; height: 40px; margin-left: 32px;
+    }
+    .search-input-wrap:focus-within { border-color: #1c62b9; margin-left: 0; padding-left: 48px; }
+    .search-input { width: 100%; font-size: 16px; line-height: 24px; }
+    .search-input::placeholder { color: #888; }
+    .search-btn {
+      width: 64px; height: 40px; border: 1px solid #303030; background: #222; border-radius: 0 40px 40px 0;
+      display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    }
+    .search-btn:hover { background: #2a2a2a; }
+    .search-btn svg { width: 24px; height: 24px; fill: var(--text); }
+    .mic-btn { background: #181818; }
+    .mic-btn:hover { background: #303030; }
+
+    .header-right { display: flex; align-items: center; gap: 8px; min-width: 160px; justify-content: flex-end; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: #5c6bc0; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; margin-left: 8px; cursor: pointer;
+    }
+
+    /* Layout */
+    .app { padding-top: 56px; display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px; flex: 0 0 240px; padding: 12px; overflow-y: auto; height: calc(100vh - 56px);
+      position: sticky; top: 56px;
+    }
+    .sidebar.mini { width: 72px; flex-basis: 72px; padding: 4px; }
+    .nav-section { padding: 0 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+    .nav-section:last-child { border-bottom: none; }
+    .nav-item {
+      display: flex; align-items: center; gap: 24px; height: 40px; padding: 0 12px; border-radius: 10px;
+      font-size: 14px; font-weight: 400; cursor: pointer; color: var(--text);
+    }
+    .nav-item:hover { background: var(--bg-elev-2); }
+    .nav-item.active { background: var(--bg-elev-2); font-weight: 500; }
+    .nav-item svg { width: 24px; height: 24px; fill: currentColor; flex: 0 0 auto; }
+    .sidebar.mini .nav-item { flex-direction: column; gap: 4px; height: 74px; justify-content: center; padding: 16px 0 14px; font-size: 10px; }
+    .sidebar.mini .nav-label-hide { display: none; }
+    .nav-heading { font-size: 16px; font-weight: 500; padding: 6px 12px 8px; }
+    .sidebar.mini .nav-heading, .sidebar.mini .nav-section.secondary { display: none; }
+
+    .main { flex: 1; min-width: 0; }
+
+    /* Chips */
+    .chips-bar {
+      position: sticky; top: 56px; z-index: 50; background: var(--bg);
+      padding: 12px 24px; display: flex; gap: 12px; overflow-x: auto; white-space: nowrap;
+    }
+    .chips-bar::-webkit-scrollbar { height: 0; }
+    .chip {
+      height: 32px; padding: 0 12px; border-radius: 8px; background: var(--chip); color: var(--text);
+      font-size: 14px; font-weight: 500; flex: 0 0 auto; display: inline-flex; align-items: center;
+      transition: background .15s;
+    }
+    .chip:hover { background: #3f3f3f; }
+    .chip.active { background: var(--chip-active); color: var(--chip-active-text); }
+
+    /* Feed */
+    .content { padding: 0 24px 40px; }
+    .feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 32px 16px; padding-top: 8px; }
+    .card { cursor: pointer; min-width: 0; }
+    .thumb-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #1a1a1a;
+    }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .2s; }
+    .card:hover .thumb-wrap img { transform: scale(1.02); }
+    .card:hover .thumb-wrap { border-radius: 8px; }
+    .duration {
+      position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,0.8); color: #fff;
+      font-size: 12px; font-weight: 500; padding: 2px 4px; border-radius: 4px; line-height: 1.2;
+    }
+    .card-meta { display: flex; gap: 12px; padding-top: 12px; align-items: flex-start; }
+    .channel-avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: #444; flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: #fff; overflow: hidden;
+    }
+    .channel-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .card-text { min-width: 0; flex: 1; }
+    .card-title {
+      font-size: 16px; font-weight: 500; line-height: 22px; margin: 0 0 4px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      color: var(--text);
+    }
+    .card-channel, .card-stats { font-size: 14px; line-height: 20px; color: var(--text-muted); }
+    .card-channel:hover { color: var(--text); }
+    .card-menu { width: 24px; height: 24px; flex: 0 0 auto; color: var(--text); opacity: 0; margin-top: -2px; }
+    .card:hover .card-menu { opacity: 1; }
+
+    /* Watch view */
+    .watch { display: none; padding: 24px; gap: 24px; max-width: 1800px; margin: 0 auto; }
+    .watch.active { display: flex; }
+    .watch-primary { flex: 1; min-width: 0; max-width: 1280px; }
+    .player-wrap {
+      width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; position: relative;
+    }
+    .player-wrap iframe { width: 100%; height: 100%; border: 0; position: absolute; inset: 0; }
+    .watch-title { font-size: 20px; font-weight: 700; line-height: 28px; margin: 16px 0 8px; }
+    .watch-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; }
+    .watch-channel { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .watch-channel .channel-avatar { width: 40px; height: 40px; }
+    .watch-channel-info { min-width: 0; }
+    .watch-channel-name { font-size: 16px; font-weight: 500; line-height: 22px; }
+    .watch-channel-subs { font-size: 12px; color: var(--text-muted); line-height: 18px; }
+    .subscribe-btn {
+      margin-left: 12px; background: #f1f1f1; color: #0f0f0f; height: 36px; padding: 0 16px;
+      border-radius: 18px; font-size: 14px; font-weight: 500;
+    }
+    .subscribe-btn:hover { background: #d9d9d9; }
+    .action-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      height: 36px; padding: 0 16px; background: #272727; border-radius: 18px; font-size: 14px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .pill:hover { background: #3f3f3f; }
+    .pill svg { width: 20px; height: 20px; fill: currentColor; }
+    .watch-desc {
+      background: #272727; border-radius: 12px; padding: 12px; font-size: 14px; line-height: 20px; white-space: pre-wrap;
+    }
+    .watch-desc-meta { font-weight: 500; margin-bottom: 4px; }
+    .watch-desc a { color: var(--blue); }
+
+    .watch-secondary { width: 402px; flex: 0 0 402px; min-width: 0; }
+    .compact-card { display: flex; gap: 8px; margin-bottom: 12px; cursor: pointer; }
+    .compact-thumb { width: 168px; flex: 0 0 168px; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: #1a1a1a; position: relative; }
+    .compact-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .compact-info { min-width: 0; padding-right: 8px; }
+    .compact-title { font-size: 14px; font-weight: 500; line-height: 20px; margin: 0 0 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .compact-meta { font-size: 12px; line-height: 18px; color: var(--text-muted); }
+
+    /* Home/watch toggle */
+    .home-view.hidden { display: none; }
+
+    /* Shorts */
+    .shorts { display: none; height: calc(100vh - 56px); height: calc(100dvh - 56px); align-items: center; justify-content: center; gap: 16px; padding: 12px; }
+    .shorts.active { display: flex; }
+    .shorts-stage { height: 100%; aspect-ratio: 9 / 16; max-width: calc(100% - 64px); display: flex; flex-direction: column; min-height: 0; }
+    .shorts { touch-action: none; overscroll-behavior: contain; }
+    .shorts-frame { flex: 1; min-height: 0; position: relative; border-radius: 12px; overflow: hidden; background: #000; }
+    .shorts-player { width: 100%; height: 100%; }
+    /* The bottom strip stays uncovered so the player's own controls and ad buttons still work. */
+    .shorts-overlay { position: absolute; inset: 0 0 90px 0; cursor: pointer; }
+    .shorts-player.from-below { animation: from-below .25s ease-out; }
+    .shorts-player.from-above { animation: from-above .25s ease-out; }
+    @keyframes from-below { from { transform: translateY(100%); } }
+    @keyframes from-above { from { transform: translateY(-100%); } }
+    .shorts-player iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .shorts-info { padding-top: 8px; font-size: 14px; line-height: 20px; }
+    .shorts-channel { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+    .shorts-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; }
+    .shorts-arrows { display: flex; flex-direction: column; gap: 12px; }
+    .shorts-arrows button { width: 48px; height: 48px; border-radius: 50%; background: #272727; font-size: 22px; }
+    .shorts-arrows button:disabled { opacity: .35; cursor: default; }
+
+    /* Short video layout */
+    .shorts-controls { position: absolute; top: 10px; left: 10px; display: flex; gap: 8px; }
+    .shorts-controls button { width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.55); }
+    .shorts-frame .shorts-info { position: absolute; left: 0; right: 0; bottom: 56px; padding: 24px 12px 8px; background: linear-gradient(transparent, rgba(0,0,0,.65)); text-shadow: 0 1px 3px #000; pointer-events: none; }
+    .shorts-info button, .shorts-info .channel-avatar, .shorts-info #shortsChannel { pointer-events: auto; cursor: pointer; }
+    .shorts .shorts-actions button { width: 60px; height: 60px; min-width: 0; justify-content: center; border-radius: 50%; margin-bottom: 4px; }
+
+    svg.ico.ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
+    .comment-foot svg.ico.ico, .comments-head svg.ico.ico { width: 16px; height: 16px; }
+    .shorts-arrows button, .shorts-controls button, .card-menu { display: inline-flex; align-items: center; justify-content: center; }
+
+    .duration.live { background: #c00; }
+    .live-chat { margin-bottom: 16px; }
+    .live-chat iframe { display: block; width: 100%; height: 600px; border: 1px solid #303030; border-radius: 12px; }
+
+    .field { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+    .modal-box .field input, .modal-box textarea { display: block; width: 100%; margin: 4px 0; padding: 10px; background: #121212; border: 1px solid #3f3f3f; border-radius: 8px; color: var(--text); font: inherit; font-size: 14px; resize: vertical; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .dialog-actions button:disabled { opacity: .4; cursor: default; }
+    .list-tile { padding: 0; text-align: left; min-width: 0; }
+    .list-tile .card-title { margin-top: 8px; }
+
+    /* Comments, pages, popups */
+    [hidden] { display: none !important; }
+    button.card-channel, button.channel-avatar { padding: 0; text-align: left; justify-content: center; }
+    .card-channel { display: block; }
+    .card-menu { font-size: 20px; }
+    @media (hover: none) { .card-menu { opacity: 1; } }
+    .subscribe-btn.on, .pill.on { background: #3f3f3f; color: #fff; }
+    .pill.on { background: #f1f1f1; color: #0f0f0f; }
+    .seg .pill.on { background: transparent; color: #f1f1f1; }
+    .seg .pill.on svg { fill: currentColor; }
+    .muted { color: var(--text-muted); font-size: 14px; }
+    .link-btn { color: var(--blue); font-weight: 500; font-size: 14px; padding: 6px 0; }
+    .stamp { color: var(--blue); padding: 0; }
+    .watch-desc:not(.open) #watchDescText { max-height: 60px; overflow: hidden; }
+    .comments { padding: 16px 0; }
+    .comments-head { display: flex; align-items: center; gap: 16px; }
+    .comment { display: flex; gap: 12px; margin: 16px 0; font-size: 14px; line-height: 20px; }
+    .comment-pic { width: 36px; height: 36px; border-radius: 50%; flex: 0 0 auto; background: #444; }
+    .comment-body { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+    .comment-head button { font-weight: 500; font-size: 13px; padding: 0; }
+    .comment-head span, .comment-foot { color: var(--text-muted); font-size: 12px; }
+    .comment-text, .about { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .about a, .comment-text a { color: var(--blue); }
+    .page { display: none; padding: 24px; }
+    .page.active { display: block; }
+    .banner { width: 100%; aspect-ratio: 6 / 1; object-fit: cover; border-radius: 12px; }
+    .channel-head { display: flex; gap: 20px; align-items: center; }
+    .channel-head .subscribe-btn { margin: 8px 0 0; }
+    .channel-avatar.big { width: 100px; height: 100px; font-size: 36px; }
+    .channel-avatar.small { width: 24px; height: 24px; font-size: 12px; }
+    .tabs { display: flex; gap: 12px; margin: 16px 0; }
+    .shorts-actions { display: flex; flex-direction: column; gap: 10px; align-self: flex-end; }
+    .shorts-actions button { display: flex; flex-direction: column; align-items: center; font-size: 20px; padding: 6px; border-radius: 12px; background: #272727; min-width: 56px; }
+    .shorts-actions button.on { background: #f1f1f1; color: #0f0f0f; }
+    .shorts-actions span { font-size: 11px; }
+    .shorts-channel .subscribe-btn { height: 30px; margin-left: 4px; }
+    .panel { display: none; position: fixed; right: 0; top: 56px; bottom: 0; width: min(420px, 100%); overflow-y: auto; background: #181818; z-index: 80; padding: 12px 16px; border-left: 1px solid #303030; }
+    .panel.open { display: block; }
+    @media (min-width: 701px) { .shorts:has(+ .panel.open) { padding-right: 432px; } }
+    @media (max-width: 700px) { .panel { top: 35%; } .shorts { gap: 8px; padding: 8px; } .shorts-arrows { display: none; } }
+    .notifications { display: none; position: fixed; right: 8px; top: 56px; width: min(420px, calc(100% - 16px)); max-height: 70vh; overflow-y: auto; background: #282828; border-radius: 12px; padding: 12px; z-index: 110; }
+    .notifications.open { display: block; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 120; align-items: center; justify-content: center; }
+    .modal.open { display: flex; }
+    .modal-box { background: #282828; border-radius: 12px; padding: 20px; width: min(420px, calc(100% - 32px)); max-height: 80vh; overflow-y: auto; }
+    .modal-box label { display: block; padding: 6px 0; }
+    .modal-box input:not([type="checkbox"]) { width: 100%; background: #121212; border: 1px solid #3f3f3f; border-radius: 8px; padding: 8px; margin: 8px 0; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #f1f1f1; color: #0f0f0f; padding: 10px 16px; border-radius: 8px; font-size: 14px; z-index: 130; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .toast.show { opacity: 1; }
+
+    .watch-desc { white-space: normal; }
+    #watchDescText { white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 700px) {
+      .header { padding: 0 6px; }
+      .header-left, .header-right { min-width: 0; gap: 2px; }
+      .header-center { margin: 0 4px; min-width: 0; flex: 1; }
+      .logo-text, .mic-btn { display: none; }
+      .search-input-wrap, .search-input-wrap:focus-within { padding: 0 10px; margin-left: 0; }
+      .search-btn { width: 44px; }
+      .avatar { margin-left: 0; }
+    }
+
+    /* Status / empty */
+    .status { padding: 40px 24px; color: var(--text-muted); font-size: 14px; text-align: center; }
+    .status.error { color: #ff8a80; }
+    .status a { color: var(--blue); text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .watch.active { flex-direction: column; }
+      .watch-secondary { width: 100%; flex: none; }
+    }
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .sidebar.mobile-open { display: block; position: fixed; left: 0; top: 56px; bottom: 0; z-index: 90; background: var(--bg); }
+      .search-input-wrap { margin-left: 0; }
+    }
+    @media (max-width: 700px) {
+      .header-center { margin: 0 8px; }
+      .feed { grid-template-columns: 1fr; gap: 20px; }
+      .content { padding: 0 0 24px; }
+      .chips-bar { padding: 12px 12px; }
+      .card-meta { padding-left: 12px; padding-right: 12px; }
+      .thumb-wrap { border-radius: 0; }
+      .card:hover .thumb-wrap { border-radius: 0; }
+      .watch { padding: 0; gap: 0; }
+      .watch-primary { max-width: none; }
+      .player-wrap { border-radius: 0; }
+      .watch-title, .watch-actions, .watch-desc { margin-left: 12px; margin-right: 12px; }
+      .watch-secondary { padding: 12px; }
+    }
+
+    /* YouTube-style refinements */
+    .seg button:hover { background: #3f3f3f; }
+    .seg { display: inline-flex; background: #272727; border-radius: 18px; overflow: hidden; }
+    .seg .pill { border-radius: 0; background: transparent; }
+    .seg .pill + .pill { border-left: 1px solid #4a4a4a; }
+    .seg svg.ico.ico { width: 20px; height: 20px; }
+    .seg button.on svg { fill: currentColor; }
+    .dislike svg { transform: rotate(180deg); }
+    .sort { position: relative; font-size: 14px; font-weight: 500; }
+    .sort summary { list-style: none; cursor: pointer; }
+    .sort summary::-webkit-details-marker { display: none; }
+    .sort div { position: absolute; top: 28px; left: 0; z-index: 20; background: #282828; border-radius: 12px; padding: 8px 0; min-width: 150px; }
+    .sort div button { display: block; width: 100%; text-align: left; padding: 10px 16px; }
+    .sort div button:hover, .sort div button.current { background: #3f3f3f; }
+    .pinned { color: var(--text-muted); font-size: 12px; margin-bottom: 2px; }
+    .comment-head button.owner { background: #888; color: #fff; border-radius: 12px; padding: 0 6px; }
+    .comment-foot { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+    .comment-foot button { display: inline-flex; padding: 6px; border-radius: 50%; color: var(--text); }
+    .comment-foot button:hover { background: #272727; }
+    .comment-foot button.on svg { fill: currentColor; }
+    .heart { margin-left: 8px; color: #ff4e45; }
+    button.link-btn[data-more] { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 18px; }
+    button.link-btn[data-more]:hover { background: #263850; }
+    .verified { display: inline-block; margin-left: 4px; font-size: 11px; color: var(--text-muted); }
+    .tabs { border-bottom: 1px solid var(--line); gap: 24px; }
+    .tabs .chip, .tabs .chip:hover { background: none; border-radius: 0; padding: 0; height: 44px; font-size: 16px; color: var(--text-muted); border-bottom: 2px solid transparent; }
+    .tabs .chip.active { color: var(--text); border-bottom-color: var(--text); }
+    .feed.list { display: flex; flex-direction: column; gap: 16px; max-width: 1096px; margin: 0 auto; }
+    .feed.list .card { display: flex; gap: 16px; }
+    .feed.list .thumb-wrap { flex: 0 1 500px; align-self: flex-start; }
+    .feed.list .card-meta { flex: 1; min-width: 0; padding-top: 0; }
+    .feed.list .card-title { font-size: 18px; line-height: 26px; }
+    .feed.list .channel-avatar { display: none; }
+    .skeleton div { background: #272727; border-radius: 12px; }
+    .skeleton .box { aspect-ratio: 16 / 9; }
+    .skeleton .line { height: 18px; margin-top: 12px; border-radius: 4px; }
+    .skeleton .line.short { width: 60%; }
+    @media (max-width: 700px) { .feed.list .card { flex-direction: column; gap: 0; } .feed.list .thumb-wrap { flex: none; } .feed.list .card-meta { padding-top: 12px; } }
+    .channel-head { gap: 24px; margin-top: 16px; }
+    .channel-head .channel-avatar.big { width: 160px; height: 160px; font-size: 56px; }
+    .channel-info { min-width: 0; flex: 1; font-size: 14px; }
+    .channel-info h1 { margin: 0 0 4px; font-size: 36px; }
+    .badge { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--text-muted); color: var(--bg); font-size: 12px; line-height: 16px; text-align: center; vertical-align: middle; }
+    .channel-stats { display: flex; flex-wrap: wrap; gap: 12px; color: var(--text-muted); margin-bottom: 10px; }
+    .channel-stats b { color: var(--text); font-weight: 500; }
+    .bio { display: flex; max-width: 900px; width: 100%; padding: 0; color: var(--text-muted); text-align: left; }
+    .bio span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+    .bio b { flex: none; color: var(--text); margin-left: 4px; }
+    .channel-links { margin-top: 10px; }
+    .channel-links a, .modal-box .about a { color: var(--blue); }
+    .channel-links button { padding: 0; font-weight: 500; }
+    .tabs { align-items: center; flex-wrap: wrap; }
+    #channelSearch { display: flex; align-items: center; gap: 8px; }
+    #channelSearch input { border-bottom: 1px solid var(--line); width: 140px; }
+    .post { max-width: 850px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .post img { max-width: 100%; border-radius: 12px; margin: 8px 0; }
+    @media (max-width: 700px) { .channel-head { gap: 12px; padding: 0 8px; } .channel-head .channel-avatar.big { width: 72px; height: 72px; font-size: 28px; } .channel-info h1 { font-size: 24px; } }
+    #channelSearch { gap: 4px; }
+    #channelSearch button { display: inline-flex; padding: 8px 8px 8px 0; color: var(--text-muted); }
+    #channelSearch input { width: 230px; height: 36px; padding: 0; border-bottom: 1px solid var(--line); border-radius: 0; font-size: 16px; }
+    #channelSearch input:focus { border-bottom: 2px solid var(--text); }
+    .channel-stats svg.ico.ico, .pinned svg.ico.ico { width: 16px; height: 16px; }
+    .channel-links svg.ico.ico { width: 18px; height: 18px; color: var(--blue); }
+    #likePill.on svg { animation: pop .35s ease; }
+    @keyframes pop { 50% { transform: scale(1.35) rotate(-12deg); } }
+    .shorts .shorts-actions { gap: 16px; align-items: center; }
+    .shorts .shorts-actions button, .shorts .shorts-actions button.on { width: 56px; height: auto; margin: 0; padding: 0; gap: 4px; background: none; border-radius: 0; color: var(--text); }
+    .shorts-actions i { width: 48px; height: 48px; border-radius: 50%; background: #272727; display: flex; align-items: center; justify-content: center; }
+    .shorts-actions button:hover i { background: #3f3f3f; }
+    .shorts-actions button.on i { background: #f1f1f1; color: #0f0f0f; }
+    .shorts-actions svg.solid { width: 24px; height: 24px; fill: currentColor; }
+    .shorts-actions span { font-size: 12px; }
+    .short-source { width: 40px; height: 40px; border-radius: 8px; border: 2px solid #fff; overflow: hidden; cursor: pointer; }
+    .short-source img { border-radius: 0; }
+    .shorts-frame .shorts-info { bottom: 4px; padding: 40px 12px 12px; }
+    .shorts-info .subscribe-btn { text-shadow: none; }
+    .short-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.25); }
+    #shortBar { height: 100%; width: 0; background: var(--red); }
+    .shorts-arrows { margin-left: 24px; }
+    @media (max-height: 640px) { .shorts .shorts-actions { gap: 4px; } .shorts-actions i { width: 40px; height: 40px; } .short-source { display: none; } }
+    .shorts-actions #shortLike.on i { background: #272727; color: #ff0033; }
+    #shortLike.on svg { animation: pop .35s ease; }
+    /* The Shorts player is taller than its frame, so YouTube's top and bottom bars fall outside it. */
+    .shorts-player { position: relative; }
+    .shorts-player iframe { position: absolute; left: 0; top: -200px; height: calc(100% + 400px); }
+    .list-end { min-height: 40px; padding: 12px; text-align: center; color: var(--text-muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <button class="icon-btn" id="menuBtn" aria-label="Menu" title="Menu">
+        <svg viewBox="0 0 24 24"><path d="M21 6H3V5h18v1zm0 5H3v1h18v-1zm0 6H3v1h18v-1z"/></svg>
+      </button>
+      <div class="logo" id="homeLogo" title="YouTube Home">
+        <span class="logo-badge" aria-hidden="true"></span>
+        <span class="logo-text">YouTube</span>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="search-wrap">
+        <div class="search-input-wrap">
+          <input class="search-input" id="searchInput" type="text" placeholder="Search" aria-label="Search">
+        </div>
+        <button class="search-btn" id="searchBtn" aria-label="Search" title="Search">
+          <svg viewBox="0 0 24 24"><path d="M20.87 20.17l-5.59-5.59A6.956 6.956 0 0017 10c0-3.87-3.13-7-7-7s-7 3.13-7 7 3.13 7 7 7c1.84 0 3.5-.71 4.75-1.87l5.59 5.59.53-.55zM10 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+        </button>
+      </div>
+      <button class="icon-btn mic-btn" aria-label="Search with your voice" title="Search with your voice">
+        <svg viewBox="0 0 24 24"><path d="M12 3c-1.66 0-3 1.34-3 3v5c0 1.66 1.34 3 3 3s3-1.34 3-3V6c0-1.66-1.34-3-3-3zm5.91 8c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 00-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V21h2v-3.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+      </button>
+    </div>
+
+    <div class="header-right">
+      <button class="icon-btn" aria-label="Notifications" title="Notifications" id="bellBtn">
+        <svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3a6 6 0 0 0-6 6v4.5L4.2 16.6a.6.6 0 0 0 .52.9h14.56a.6.6 0 0 0 .52-.9L18 13.5V9a6 6 0 0 0-6-6z"/><path d="M9.5 20a2.6 2.6 0 0 0 5 0"/></svg>
+      </button>
+      <div class="avatar" title="Profile">H</div>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-section">
+        <div class="nav-item active" data-nav="home">
+          <svg viewBox="0 0 24 24"><path d="M4 21V10.08l8-6.96 8 6.96V21h-6v-6h-4v6H4z"/></svg>
+          <span>Home</span>
+        </div>
+        <div class="nav-item" data-nav="shorts">
+          <svg viewBox="0 0 24 24"><path d="M10 14.65v-5.3L15 12l-5 2.65zm7.77-4.33c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25z"/></svg>
+          <span>Shorts</span>
+        </div>
+        <div class="nav-item" data-nav="subscriptions">
+          <svg viewBox="0 0 24 24"><path d="M10 18v-6l5 3-5 3zm7-15H7v1h10V3zm3 3H4v1h16V6zm2 3H2v12h20V9zM3 10h18v10H3V10z"/></svg>
+          <span>Subscriptions</span>
+        </div>
+      </div>
+      <div class="nav-section secondary" id="subSection" hidden>
+        <div class="nav-heading">Subscriptions</div>
+        <div id="subList"></div>
+      </div>
+      <div class="nav-section secondary">
+        <div class="nav-heading">You</div>
+        <div class="nav-item" data-nav="you">
+          <svg viewBox="0 0 24 24"><path d="M4 20h14v1H3V6h1v14zM6 3v15h15V3H6zm2.02 14c.36-2.13 1.93-4.1 5.48-4.1s5.12 1.97 5.48 4.1H8.02zM11 8.5a2.5 2.5 0 015 0 2.5 2.5 0 01-5 0zm3.21 3.43A3.507 3.507 0 0017 8.5C17 6.57 15.43 5 13.5 5S10 6.57 10 8.5c0 1.69 1.2 3.1 2.79 3.43-3.48.26-5.4 2.42-5.78 5.07H7V4h13v13h-.01c-.38-2.65-2.31-4.81-5.78-5.07z"/></svg>
+          <span>Your channel</span>
+        </div>
+        <div class="nav-item" data-nav="history">
+          <svg viewBox="0 0 24 24"><path d="M14.97 16.95L10 13.87V7h2v5.76l4.03 2.49-1.06 1.7zM12 3c-4.96 0-9 4.04-9 9s4.04 9 9 9 9-4.04 9-9-4.04-9-9-9m0-1c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"/></svg>
+          <span>History</span>
+        </div>
+        <div class="nav-item" data-nav="playlists">
+          <svg viewBox="0 0 24 24"><path d="M22 7H2v1h20V7zm-9 5H2v-1h11v1zm0 4H2v-1h11v1zm2 3v-8l7 4-7 4z"/></svg>
+          <span>Playlists</span>
+        </div>
+        <div class="nav-item" data-nav="watchlater">
+          <svg viewBox="0 0 24 24"><path d="M14.97 16.95L10 13.87V7h2v5.76l4.03 2.49-1.06 1.7zM12 2C8.73 2 5.8 3.44 4 5.83V3.02H3V9h6V8H5.62C7.08 5.09 9.36 3 12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9-9-4.03-9-9H2c0 5.52 4.48 10 10 10s10-4.48 10-10S17.52 2 12 2z"/></svg>
+          <span>Watch later</span>
+        </div>
+        <div class="nav-item" data-nav="liked"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-like"/></svg><span>Liked videos</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="home-view" id="homeView">
+        <div class="chips-bar" id="chipsBar">
+          <button class="chip active" data-feed="popular" data-chip="All">All</button>
+          <button class="chip" data-feed="popular" data-chip="Music">Music</button>
+          <button class="chip" data-feed="popular" data-chip="Gaming">Gaming</button>
+          <button class="chip" data-feed="popular" data-chip="News">News</button>
+          <button class="chip" data-feed="popular" data-chip="Podcasts">Podcasts</button>
+          <button class="chip" data-feed="popular" data-chip="Live">Live</button>
+        </div>
+
+        <div class="content">
+          <div id="feedStatus" class="status">Loading videos...</div>
+          <div class="feed" id="feed" aria-live="polite"></div>        </div>
+      </div>
+
+      <div class="shorts" id="shortsView">
+        <div class="shorts-stage">
+          <div class="shorts-frame">
+            <div class="shorts-player" id="shortsPlayer"></div>
+            <!-- Catches swipes and scrolls, which the video would otherwise swallow. -->
+            <div class="shorts-overlay" id="shortsOverlay" title="Click to pause or play"></div>
+            <div class="short-progress"><div id="shortBar"></div></div>
+            <div class="shorts-controls">
+              <button id="shortPlay" aria-label="Pause"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg></button>
+              <button id="shortMute" aria-label="Mute"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sound"/></svg></button>
+            </div>
+          <div class="shorts-info">
+            <div class="shorts-channel"><div class="channel-avatar" id="shortsAvatar"></div><span id="shortsChannel"></span><button class="subscribe-btn" id="shortSubscribe">Subscribe</button></div>
+            <div class="shorts-title" id="shortsTitle"></div>
+          </div>
+          </div>
+        </div>
+        <div class="shorts-actions">
+          <button id="shortLike" aria-label="Like"><i><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-9.500-5.800-9.500-12.400C2.500 5.500 4.800 3.500 7.500 3.500c1.900 0 3.500 1 4.500 2.600 1-1.600 2.600-2.600 4.500-2.600 2.700 0 5 2 5 5.100C21.500 15.200 12 21 12 21z"/></svg></i><span id="shortLikes">Like</span></button>
+          <button id="shortComments"><i><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v17l-4-4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3 5v1.5h10V8zm0 4v1.5h10V12z"/></svg></i><span>Comments</span></button>
+          <button id="shortShare"><i><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l8 8-8 8v-4.500c-5 0-8.500 1.500-11 5 1-6 4-10.500 11-11.500z"/></svg></i><span>Share</span></button>
+          <button id="shortSave"><i><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></i><span>Save</span></button>
+          <button id="shortAbout"><i><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></i></button>
+          <div class="channel-avatar short-source" id="shortSource"></div>
+        </div>
+        <div class="shorts-arrows">
+          <button id="shortsPrev" aria-label="Previous Short" title="Previous"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg></button>
+          <button id="shortsNext" aria-label="Next Short" title="Next"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"/></svg></button>
+        </div>
+      </div>
+
+      <aside class="panel" id="panel"><button class="icon-btn" id="panelClose" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button><div id="panelBody"></div></aside>
+      <div class="page" id="pageView"></div>
+
+      <div class="watch" id="watchView">
+        <div class="watch-primary">
+          <div class="player-wrap">
+            <iframe id="playerFrame" src="" title="Video player"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+          <h1 class="watch-title" id="watchTitle">Video title</h1>
+          <div class="watch-actions">
+            <div class="watch-channel">
+              <div class="channel-avatar" id="watchAvatar">C</div>
+              <div class="watch-channel-info">
+                <div class="watch-channel-name" id="watchChannel">Channel</div>
+                <div class="watch-channel-subs" id="watchSubs">Subscribers</div>
+              </div>
+              <button class="subscribe-btn" id="watchSubscribe">Subscribe</button>
+            </div>
+            <div class="action-pills">
+              <div class="seg"><button class="pill" id="likePill" title="I like this" aria-pressed="false">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-like"/></svg>
+                <span id="likeCount">Like</span>
+              </button><button class="pill dislike" id="dislikePill" title="I dislike this" aria-label="Dislike"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-like"/></svg></button></div>
+              <button class="pill" id="shareBtn" title="Share"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"/></svg><span>Share</span></button>
+              <button class="pill" id="saveBtn" title="Save"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-save"/></svg><span>Save</span></button>
+            </div>
+          </div>
+          <div class="watch-desc" id="watchDesc">
+            <div class="watch-desc-meta" id="watchMeta"></div>
+            <div id="watchDescText"></div>
+            <button class="link-btn" id="descToggle">...more</button>
+          </div>
+          <div id="comments" class="comments"></div>
+        </div>
+        <aside class="watch-secondary">
+          <div id="liveChat" class="live-chat" hidden></div>
+          <div id="upNext"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <svg hidden>
+    <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8.500 8.500a5 5 0 0 0 0 7M15.500 8.500a5 5 0 0 1 0 7M5.500 5.500a9.200 9.200 0 0 0 0 13M18.500 5.500a9.200 9.200 0 0 1 0 13"/></symbol>
+    <symbol id="i-like" viewBox="0 0 24 24"><path d="M7 10v10H4V10zM7 10l4-7c1.500 0 2.500 1 2.200 2.800L12.600 9H19a2 2 0 0 1 2 2.400l-1.400 7A2 2 0 0 1 17.600 20H7"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M4 4h16v12H10l-6 5z"/><path d="M8 8.500h8M8 12h5"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M14 4l7 7-7 7v-4c-5 0-8.500 2-11 5 1-6 4-10 11-11z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3.500"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.500"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4z"/><path d="M16 9l6 6M22 9l-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-8 12-8 12 0M16 5a3.5 3.5 0 0 1 0 6.500M18 14.500c2 1 3 3 3 5.500"/></symbol>
+    <symbol id="i-videos" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 8H7a4 4 0 0 0 0 8h3M14 8h3a4 4 0 0 1 0 8h-3M8 12h8"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M8 3h8l-1 7 3 3v2H6v-2l3-3zM12 15v6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></symbol>
+  </svg>
+  <datalist id="suggestions"></datalist>
+  <div class="notifications" id="notifications"></div>
+  <div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    // --- Config ---
+    // Primary data source: Invidious API (requested). Fallback to public instances list behavior.
+    const INVIDIOUS_API = 'https://inv.nadeko.net';
+    const PIPED_API = 'https://pipedapi.kavin.rocks'; // fallback for search/trending if needed
+
+    // --- State ---
+    let allVideos = [];
+    const known = new Map();
+    let feedToken = 0;
+    let currentVideoId = null;
+    let currentFeed = 'popular';
+
+    // --- Utilities ---
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatViews(n) {
+      if (n == null || isNaN(n)) return '';
+      const num = Number(n);
+      if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(num >= 10_000_000_000 ? 0 : 1).replace(/\.0$/, '') + 'B views';
+      if (num >= 1_000_000) return (num / 1_000_000).toFixed(num >= 10_000_000 ? 0 : 1).replace(/\.0$/, '') + 'M views';
+      if (num >= 1_000) return (num / 1_000).toFixed(num >= 10_000 ? 0 : 1).replace(/\.0$/, '') + 'K views';
+      return num + ' views';
+    }
+
+    function formatDuration(seconds) {
+      const s = Number(seconds || 0);
+      if (!s) return '';
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = Math.floor(s % 60);
+      if (h > 0) return h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+      return m + ':' + String(sec).padStart(2, '0');
+    }
+
+    function timeAgoText(publishedText, published) {
+      if (/^0 seconds? ago/.test(publishedText)) publishedText = '';   // placeholder for a missing date
+      if (publishedText) return publishedText;
+      if (!published) return '';
+      // published may be unix seconds (invidious) or ms
+      const ts = published > 1e12 ? published : published * 1000;
+      const diff = Math.max(0, Date.now() - ts);
+      const mins = Math.floor(diff / 60000);
+      if (mins < 60) return mins + ' minutes ago';
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return hrs + ' hours ago';
+      const days = Math.floor(hrs / 24);
+      if (days < 7) return days + ' days ago';
+      const weeks = Math.floor(days / 7);
+      if (weeks < 5) return weeks + ' weeks ago';
+      const months = Math.floor(days / 30);
+      if (months < 12) return months + ' months ago';
+      const years = Math.floor(days / 365);
+      return years + ' years ago';
+    }
+
+    function thumbUrl(video) {
+      // Use YouTube's image CDN directly so thumbnails never depend on Invidious proxy health.
+      if (video.videoId) return 'https://i.ytimg.com/vi/' + encodeURIComponent(video.videoId) + '/mqdefault.jpg';
+      const thumbs = video.videoThumbnails || [];
+      const preferred = thumbs.find(t => t.quality === 'medium') || thumbs[0];
+      if (preferred && preferred.url) {
+        const u = preferred.url;
+        if (u.startsWith('http')) return u;
+        return INVIDIOUS_API + u;
+      }
+      return '';
+    }
+
+    function avatarLetter(name) {
+      return (name || '?').trim().charAt(0).toUpperCase() || '?';
+    }
+
+    function extractVideoId(input) {
+      if (!input) return null;
+      const raw = input.trim();
+      if (!raw) return null;
+      // Plain ID
+      if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+      try {
+        // Allow missing scheme
+        const url = new URL(raw.match(/^https?:\/\//) ? raw : 'https://' + raw);
+        const host = url.hostname.replace(/^www\./, '').replace(/^m\./, '');
+        if (host === 'youtu.be') {
+          const id = url.pathname.split('/').filter(Boolean)[0];
+          if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+        }
+        if (host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com') || host.endsWith('invidious.io') || host === 'inv.nadeko.net') {
+          const v = url.searchParams.get('v');
+          if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+          const parts = url.pathname.split('/').filter(Boolean);
+          const marker = ['embed', 'shorts', 'watch', 'v', 'vi'].indexOf(parts[0]);
+          if (marker !== -1 && parts[1] && /^[a-zA-Z0-9_-]{11}$/.test(parts[1])) return parts[1];
+          // /watch/ID style
+          if (parts[0] === 'watch' && parts[1] && /^[a-zA-Z0-9_-]{11}$/.test(parts[1])) return parts[1];
+        }
+      } catch (e) {
+        // fall through
+      }
+      // Last resort: find v= param in raw string
+      const m = raw.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+      if (m) return m[1];
+      return null;
+    }
+
+    // --- Channel pictures ---
+    // Optional: a free YouTube Data API v3 key makes channel pictures most reliable.
+    // Restrict the key to your site's address, because anyone viewing the page can read it.
+    const YOUTUBE_API_KEY = '';
+    const avatarCache = new Map();   // channelId -> Promise<url>
+
+    function pickThumb(thumbs, base) {
+      if (!Array.isArray(thumbs) || !thumbs.length) return '';
+      const t = thumbs.find(x => x.width >= 76) || thumbs[thumbs.length - 1];
+      return directImage(t.url || '', base);
+    }
+
+    // Invidious often returns picture links that point at its own image proxy (/ggpht/...).
+    // Load those from YouTube's image server, so they don't depend on which instance answered.
+    function directImage(u, base) {
+      const proxied = u.match(/\/ggpht\/(.+)$/);
+      if (proxied) return 'https://yt3.ggpht.com/' + proxied[1].replace(/^\/+/, '');
+      if (u.startsWith('//')) return 'https:' + u;
+      if (u.startsWith('/')) return (base || INVIDIOUS_API) + u;
+      return u;
+    }
+
+    function imageLoads(url) {
+      return new Promise(resolve => {
+        if (!url) return resolve(false);
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = url;
+      });
+    }
+
+    async function findAvatar(id) {
+      const key = 'avatar:' + id;
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved && await imageLoads(saved)) return saved;
+      } catch (e) {}
+
+      const sources = [
+        async () => {
+          if (!YOUTUBE_API_KEY) return '';
+          const d = await fetchJson('https://www.googleapis.com/youtube/v3/channels?part=snippet&id=' + encodeURIComponent(id) + '&key=' + YOUTUBE_API_KEY);
+          return d.items?.[0]?.snippet?.thumbnails?.default?.url || '';
+        },
+        ...[INVIDIOUS_API, ...FALLBACK_INSTANCES].map(base => async () => {
+          const d = await fetchJson(base + '/api/v1/channels/' + encodeURIComponent(id));
+          return pickThumb(d.authorThumbnails, base);
+        }),
+        // Last resort: public avatar service (small daily limit)
+        async () => 'https://unavatar.io/youtube/' + encodeURIComponent(id) + '?fallback=false'
+      ];
+
+      for (const source of sources) {
+        try {
+          const url = await source();
+          if (await imageLoads(url)) {
+            try { localStorage.setItem(key, url); } catch (e) {}
+            return url;
+          }
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    function getAvatar(id) {
+      if (!avatarCache.has(id)) {
+        const p = findAvatar(id).then(url => {
+          if (!url) avatarCache.delete(id);   // try again next time
+          return url;
+        });
+        avatarCache.set(id, p);
+      }
+      return avatarCache.get(id);
+    }
+
+    // Shows the letter first, then swaps in the real picture once it has loaded.
+    async function setAvatar(el, name, channelId, known) {
+      el.textContent = avatarLetter(name);
+      el.dataset.channelId = channelId || '';
+      let url = pickThumb(known);
+      if (url && !await imageLoads(url)) url = '';
+      if (!url && channelId) url = await getAvatar(channelId);
+      if (!url || el.dataset.channelId !== (channelId || '')) return;
+      const img = document.createElement('img');
+      img.alt = '';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = () => { el.textContent = avatarLetter(name); };
+      img.src = url;
+      el.replaceChildren(img);
+    }
+
+    function normalizeVideo(v) {
+      const video = {
+        videoId: v.videoId,
+        title: v.title || 'Untitled',
+        author: v.author || 'Unknown channel',
+        authorId: v.authorId || '',
+        authorUrl: v.authorUrl || '',
+        authorThumbnails: v.authorThumbnails || null,
+        viewCount: v.viewCount,
+        publishedText: v.publishedText || '',
+        published: v.published || 0,
+        lengthSeconds: v.lengthSeconds || 0,
+        description: v.description || '',
+        liveNow: !!v.liveNow,
+        type: v.type || 'video',
+        isShort: !!v.isShort
+      };
+      if (video.videoId) known.set(video.videoId, video);
+      return video;
+    }
+
+    // --- Data fetching ---
+    // Primary source requested by user: inv.nadeko.net (popular & trending work with CORS).
+    // Nadeko blocks cross-origin /api/v1/search and /api/v1/videos, so we fall back to a CORS-enabled Invidious instance.
+    const FALLBACK_INSTANCES = ['https://yt.chocolatemoo53.com'];
+
+    async function fetchJson(url) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: controller.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchInvidious(path, useFallback = true) {
+      // Try primary nadeko first (works for popular/trending)
+      try {
+        return { data: await fetchJson(INVIDIOUS_API + path), base: INVIDIOUS_API };
+      } catch (primaryErr) {
+        if (!useFallback) throw primaryErr;
+      }
+      // Try CORS-enabled Invidious fallback instances
+      let lastErr = new Error('All Invidious instances failed');
+      for (const base of FALLBACK_INSTANCES) {
+        try {
+          return { data: await fetchJson(base + path), base };
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr;
+    }
+
+    async function fetchFeed(feed) {
+      const path = '/api/v1/popular';
+      const { data } = await fetchInvidious(path, true);
+      if (!Array.isArray(data)) throw new Error('Unexpected feed response');
+      return data.map(normalizeVideo).filter(v => v.videoId);
+    }
+
+    async function searchVideos(query, page = 1, extra = '') {
+      const { data } = await fetchInvidious('/api/v1/search?q=' + encodeURIComponent(query) + '&type=video&page=' + page + extra, true);
+      if (!Array.isArray(data)) return [];
+      return data.filter(v => v.type === 'video' && v.videoId).map(normalizeVideo);
+    }
+    // --- Rendering ---
+    function renderFeed(videos) {
+      const feed = document.getElementById('feed');
+      const status = document.getElementById('feedStatus');
+      if (!videos || videos.length === 0) {
+        feed.innerHTML = '';
+        status.style.display = 'block';
+        status.className = 'status';
+        status.textContent = 'No videos found.';
+        return;
+      }
+      status.style.display = 'none';
+      feed.innerHTML = videos.map(cardHtml).join('');
+      fillAvatars(feed);
+    }
+
+    function formatCompact(n) {
+      const num = Number(n);
+      if (isNaN(num)) return '';
+      if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(1).replace(/\.0$/, '') + 'B';
+      if (num >= 1_000_000) return (num / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (num >= 1_000) return (num / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return String(num);
+    }
+
+    function linkify(text) {
+      const escaped = escapeHtml(text);
+      return escaped.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    }
+
+    function showHome() {
+      showView('home');
+    }
+
+    // --- Shorts ---
+    // Real Shorts come from each channel's Shorts tab, using channels in the popular feed.
+    let shorts = [];
+    let shortIndex = 0;
+    let shortPaused = false;
+    let shortMoving = false;
+    let shortChannels = null;   // channels not yet loaded
+    let shortsLoading = null;
+
+    async function fetchChannelShorts(channel) {
+      try {
+        const { data } = await fetchInvidious('/api/v1/channels/' + encodeURIComponent(channel.id) + '/shorts');
+        return (data.videos || []).slice(0, 4).map(v => normalizeVideo({
+          ...v, author: v.author || channel.name, authorId: v.authorId || channel.id, isShort: true
+        }));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function addShorts() {
+      if (!shortChannels) {
+        const feed = await fetchFeed('popular');
+        const byId = new Map(feed.filter(v => v.authorId).map(v => [v.authorId, v.author]));
+        saved.history.concat(saved.liked).forEach(v => { if (v.authorId) byId.set(v.authorId, v.author); });
+        saved.subs.forEach(c => byId.set(c.id, c.name));
+        const profile = buildProfile();
+        const weight = c => (profile.channels.get(c.id) || 0) + (isSubbed(c.id) ? 2 : 0) + Math.random() * 2;
+        shortChannels = Array.from(byId, ([id, name]) => ({ id, name, w: 0 })).filter(c => !taste.blocked.includes(c.id))
+          .map(c => ({ ...c, w: weight(c) })).sort((a, b) => b.w - a.w);
+      }
+      const seen = new Set(shorts.map(v => v.videoId));
+      let found = [];
+      while (!found.length && shortChannels.length) {
+        const lists = await Promise.all(shortChannels.splice(0, 5).map(fetchChannelShorts));
+        found = lists.flat().filter(v => v.videoId && !seen.has(v.videoId));
+      }
+      shorts.push(...rank(found));
+    }
+
+    function loadMoreShorts() {
+      if (!shortsLoading) shortsLoading = addShorts().finally(() => { shortsLoading = null; });
+      return shortsLoading;
+    }
+
+    function shortsOpen() {
+      return document.getElementById('shortsView').classList.contains('active');
+    }
+
+    function showShort() {
+      const v = shorts[shortIndex];
+      if (!v || !shortsOpen()) return;
+      const id = encodeURIComponent(v.videoId);
+      const frame = document.createElement('iframe');
+      frame.title = v.title;
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+      frame.allowFullscreen = true;
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&loop=1&playlist=' + id + '&rel=0&playsinline=1&enablejsapi=1&controls=0&cc_load_policy=0&iv_load_policy=3';
+      shortPaused = false;
+      paintPlay();
+      frame.addEventListener('load', () => { listenTo(frame); setTimeout(applyMute, 500); [300, 1200, 3000].forEach(ms => setTimeout(() => hideCaptions(frame), ms)); });
+      document.getElementById('shortsPlayer').replaceChildren(frame);
+      document.getElementById('shortsTitle').textContent = v.title;
+      document.getElementById('shortsChannel').textContent = v.author;
+      setAvatar(document.getElementById('shortsAvatar'), v.author, v.authorId, v.authorThumbnails);
+      setAvatar(document.getElementById('shortSource'), v.author, v.authorId, v.authorThumbnails);
+      document.getElementById('shortSource').dataset.channel = v.authorId || '';
+      document.getElementById('shortBar').style.width = '0';
+      document.getElementById('shortsPrev').disabled = shortIndex === 0;
+      document.getElementById('shortsNext').disabled = false;
+      updateShortActions(v);
+      if (shortIndex >= shorts.length - 3) loadMoreShorts().catch(() => {});
+    }
+
+    async function moveShort(step) {
+      const target = shortIndex + step;
+      if (target < 0 || shortMoving) return;
+      shortMoving = true;
+      try {
+        if (target >= shorts.length) await loadMoreShorts();
+        if (target < shorts.length && shortsOpen()) {
+          shortIndex = target;
+          showShort();
+          const player = document.getElementById('shortsPlayer');
+          player.classList.remove('from-below', 'from-above');
+          void player.offsetWidth;   // restart the animation
+          player.classList.add(step > 0 ? 'from-below' : 'from-above');
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        shortMoving = false;
+      }
+    }
+
+    let shortMuted = false;
+    function sendToShort(func) {
+      const frame = document.querySelector('#shortsPlayer iframe');
+      if (frame) frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+    }
+    function applyMute() { sendToShort(shortMuted ? 'mute' : 'unMute'); }
+    function paintPlay() {
+      const b = document.getElementById('shortPlay');
+      b.querySelector('use').setAttribute('href', shortPaused ? '#i-play' : '#i-pause');
+      b.setAttribute('aria-label', shortPaused ? 'Play' : 'Pause');
+    }
+    document.getElementById('shortPlay').addEventListener('click', () => toggleShort());
+    document.getElementById('shortMute').addEventListener('click', (e) => {
+      shortMuted = !shortMuted;
+      e.currentTarget.querySelector('use').setAttribute('href', shortMuted ? '#i-muted' : '#i-sound');
+      e.currentTarget.setAttribute('aria-label', shortMuted ? 'Unmute' : 'Mute');
+      applyMute();
+    });
+
+    function toggleShort() {
+      const frame = document.querySelector('#shortsPlayer iframe');
+      if (!frame) return;
+      shortPaused = !shortPaused;
+      paintPlay();
+      frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: shortPaused ? 'pauseVideo' : 'playVideo', args: [] }), '*');
+    }
+
+    async function openShorts() {
+      showView('shorts');
+      setRoute('#shorts');
+      if (!shorts.length) {
+        const title = document.getElementById('shortsTitle');
+        title.textContent = 'Loading Shorts...';
+        document.getElementById('shortsPrev').disabled = true;
+        document.getElementById('shortsNext').disabled = true;
+        try { await loadMoreShorts(); } catch (e) { console.error(e); }
+        if (!shorts.length) {
+          shortChannels = null;
+          title.textContent = 'Could not load Shorts right now. Click Shorts to try again.';
+          return;
+        }
+      }
+      showShort();
+    }
+
+    document.getElementById('shortsPrev').addEventListener('click', () => moveShort(-1));
+    document.getElementById('shortsNext').addEventListener('click', () => moveShort(1));
+    // Arrow keys, Page Up/Down, J/K, and space to pause
+    document.addEventListener('keydown', (e) => {
+      if (!shortsOpen() || $('modal').classList.contains('open') || e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (['arrowdown', 'pagedown', 'j'].includes(key)) { e.preventDefault(); if (!e.repeat) moveShort(1); }
+      else if (['arrowup', 'pageup', 'k'].includes(key)) { e.preventDefault(); if (!e.repeat) moveShort(-1); }
+      else if (key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggleShort(); }
+    });
+
+    const shortsView = document.getElementById('shortsView');
+    document.getElementById('shortsOverlay').addEventListener('click', toggleShort);
+
+    // Mouse wheel and trackpad: one Short per scroll gesture
+    let wheelTotal = 0, wheelUsed = false, wheelTimer;
+    shortsView.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => { wheelTotal = 0; wheelUsed = false; }, 180);
+      if (wheelUsed) return;
+      wheelTotal += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+      if (Math.abs(wheelTotal) < 40) return;
+      wheelUsed = true;
+      moveShort(wheelTotal > 0 ? 1 : -1);
+    }, { passive: false });
+
+    // Swipe up for the next Short, down for the previous one
+    let touchY = null;
+    shortsView.addEventListener('touchstart', (e) => {
+      touchY = e.touches.length === 1 ? e.touches[0].clientY : null;
+    }, { passive: true });
+    shortsView.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    shortsView.addEventListener('touchend', (e) => {
+      if (touchY === null) return;
+      const distance = touchY - e.changedTouches[0].clientY;
+      touchY = null;
+      if (Math.abs(distance) > 50) moveShort(distance > 0 ? 1 : -1);
+    });
+
+    // If the video takes keyboard focus, take it back so the arrow keys keep working.
+    window.addEventListener('blur', () => {
+      setTimeout(() => {
+        const el = document.activeElement;
+        if (shortsOpen() && el && el.tagName === 'IFRAME') { el.blur(); window.focus(); }
+      }, 300);
+    });
+
+    // --- Search ---
+    async function handleSearch(queryOverride) {
+      const q = (queryOverride != null ? queryOverride : document.getElementById('searchInput').value).trim();
+      if (!q) { loadFeed(currentFeed); return; }
+      // If it's a URL/ID, open directly
+      const maybeId = extractVideoId(q);
+      if (maybeId && (q.includes('youtube') || q.includes('youtu.be') || q.includes('inv.nadeko') || /^[a-zA-Z0-9_-]{11}$/.test(q))) {
+        // Also keep feed visible behind; just open watch
+        openWatch(maybeId);
+        return;
+      }
+      const status = document.getElementById('feedStatus');
+      const feed = document.getElementById('feed');
+      status.style.display = 'block';
+      status.className = 'status';
+      feedToken++;
+      if (queryOverride == null) { taste.searches = [q, ...taste.searches.filter(x => x !== q)].slice(0, 20); saveTaste(); }
+      status.textContent = 'Searching for "' + q + '"...';
+      homeList?.stop();
+      const token = feedToken;
+      feed.innerHTML = '';
+      feed.classList.toggle('list', queryOverride == null);
+      showHome();
+      setRoute('');
+      try {
+        const results = await searchVideos(q);
+        if (token !== feedToken) return;
+        allVideos = results;
+        renderFeed(allVideos);
+        if (results.length) startHomeList(queryOverride == null ? results : rank(results), q, queryOverride != null);
+        if (allVideos.length === 0) {
+          status.style.display = 'block';
+          status.className = 'status';
+          status.textContent = 'No results for "' + q + '".';
+        }
+      } catch (err) {
+        console.error(err);
+        status.style.display = 'block';
+        status.className = 'status error';
+        status.innerHTML = 'Search failed. The Invidious API may be unavailable. <br><small>' + escapeHtml(err.message) + '</small>';
+      }
+    }
+
+    // --- Feed loading ---
+    async function loadFeed(feedName) {
+      currentFeed = feedName || 'popular';
+      const status = document.getElementById('feedStatus');
+      const feed = document.getElementById('feed');
+      status.style.display = 'block';
+      status.className = 'status';
+      status.style.display = 'none';
+      feed.classList.remove('list');
+      feed.innerHTML = '<div class="skeleton"><div class="box"></div><div class="line"></div><div class="line short"></div></div>'.repeat(12);
+      try {
+        homeList?.stop();
+        const token = ++feedToken;
+        const videos = currentFeed === 'popular' ? await recommendedFeed() : await fetchFeed(currentFeed);
+        if (token !== feedToken) return;
+        if (currentFeed === 'popular') startHomeList(videos, '', true);
+        else { allVideos = videos; renderFeed(allVideos); }
+      } catch (err) {
+        console.error(err);
+        feed.innerHTML = '';
+        status.style.display = 'block';
+        status.className = 'status error';
+        status.innerHTML = 'Could not load videos from Invidious (nadeko + fallback).' + ' (' + escapeHtml(INVIDIOUS_API) + ').<br>'
+          + '<small>' + escapeHtml(err.message) + '</small><br>'
+          + '<small>The instance may be down or blocking API requests. You can still paste a YouTube link into the search bar to play it.</small>';
+      }
+    }
+
+    // --- Wiring ---
+    document.getElementById('homeLogo').addEventListener('click', () => { showHome(); setRoute(''); loadFeed('popular'); setActiveChip('All'); });
+    document.getElementById('homeLogo').addEventListener('keydown', (e) => { if (e.key === 'Enter') { showHome(); loadFeed('popular'); } });
+
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      const sb = document.getElementById('sidebar');
+      if (window.innerWidth <= 900) {
+        sb.classList.toggle('mobile-open');
+      } else {
+        sb.classList.toggle('mini');
+      }
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', () => handleSearch());
+    document.getElementById('searchInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleSearch();
+    });
+
+    // Chips
+    function setActiveChip(label) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-chip') === label));
+    }
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const label = chip.getAttribute('data-chip');
+        setActiveChip(label);
+        showHome();
+        if (label === 'All') {
+          document.getElementById('searchInput').value = '';
+          loadFeed('popular');
+        } else if (label === 'Live') {
+          document.getElementById('searchInput').value = '';
+          showLiveFilter();
+        } else {
+          // Category chips: use search (Invidious popular/trending feeds don't support categories)
+          document.getElementById('searchInput').value = label;
+          handleSearch(label);
+        }
+      });
+    });
+
+    // Sidebar nav
+    document.querySelectorAll('.nav-item[data-nav]').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        const nav = item.getAttribute('data-nav');
+        const search = document.getElementById('searchInput');
+        if (nav === 'shorts') openShorts();
+        else if (['home', 'music', 'gaming', 'news'].includes(nav)) {
+          showHome();
+          setRoute('');
+          search.value = '';
+          if (nav === 'home') { loadFeed('popular'); setActiveChip('All'); }
+          else { search.value = nav[0].toUpperCase() + nav.slice(1); handleSearch(search.value); }
+        }
+        else openPage(nav);
+        if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('mobile-open');
+      });
+    });
+
+    // Close mobile sidebar on outside click
+    document.addEventListener('click', (e) => {
+      const sb = document.getElementById('sidebar');
+      const menu = document.getElementById('menuBtn');
+      if (window.innerWidth <= 900 && sb.classList.contains('mobile-open') && !sb.contains(e.target) && !menu.contains(e.target)) {
+        sb.classList.remove('mobile-open');
+      }
+    });
+
+    // --- Saved on this browser ---
+    function load(key, fallback) {
+      try { const v = JSON.parse(localStorage.getItem('yt:' + key)); return v ?? fallback; } catch (e) { return fallback; }
+    }
+    const saved = {
+      subs: load('subs', []), history: load('history', []), later: load('later', []),
+      liked: load('liked', []), playlists: load('playlists', [])
+    };
+    function store(key) {
+      try { localStorage.setItem('yt:' + key, JSON.stringify(saved[key])); }
+      catch (e) { toast('Your browser would not save that.'); }
+    }
+    function slim(v) {
+      return { videoId: v.videoId, title: v.title, author: v.author, authorId: v.authorId, lengthSeconds: v.lengthSeconds,
+        viewCount: v.viewCount, published: v.published, publishedText: v.published ? '' : v.publishedText, isShort: !!v.isShort };
+    }
+    function findVideo(id) {
+      return known.get(id) || [saved.history, saved.later, saved.liked, ...saved.playlists.map(p => p.videos)]
+        .flat().find(v => v.videoId === id) || { videoId: id, title: 'Video', author: '' };
+    }
+    const has = (key, id) => saved[key].some(v => v.videoId === id);
+    function toggleSaved(key, v) {
+      const i = saved[key].findIndex(x => x.videoId === v.videoId);
+      if (i >= 0) saved[key].splice(i, 1); else saved[key].unshift(slim(v));
+      store(key);
+      return i < 0;
+    }
+    function addHistory(v) {
+      saved.history = [slim(v), ...saved.history.filter(x => x.videoId !== v.videoId)].slice(0, 200);
+      store('history');
+    }
+
+    const $ = id => document.getElementById(id);
+    let toastTimer;
+    function toast(message) {
+      $('toast').textContent = message;
+      $('toast').classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2500);
+    }
+
+    // --- Views and browser back button ---
+    let viewToken = 0;
+    function showView(name) {
+      viewToken++;
+      $('homeView').classList.toggle('hidden', name !== 'home');
+      $('watchView').classList.toggle('active', name === 'watch');
+      $('shortsView').classList.toggle('active', name === 'shorts');
+      $('pageView').classList.toggle('active', name === 'page');
+      $('chipsBar').style.display = name === 'home' ? '' : 'none';
+      highlight(name === 'home' || name === 'shorts' ? name : '');
+      if (name !== 'watch') { $('playerFrame').src = ''; currentVideoId = null; hideLiveChat(); }
+      if (name !== 'shorts') { $('shortsPlayer').replaceChildren(); closePanel(); }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    function highlight(nav) {
+      document.querySelectorAll('.nav-item[data-nav]').forEach(n => n.classList.toggle('active', n.dataset.nav === nav));
+    }
+    function setRoute(hash) {
+      if (location.hash === hash) return;
+      try { history.pushState(null, '', hash || location.pathname + location.search); } catch (e) {}
+    }
+    function route() {
+      const [name, value] = location.hash.slice(1).split('=');
+      closeModal();
+      if (name === 'watch' && value) openWatch(value);
+      else if (name === 'shorts') openShorts();
+      else if (name === 'channel' && value) openChannel(value);
+      else if (name === 'page' && value) openPage(value);
+      else showHome();
+    }
+    window.addEventListener('popstate', route);
+
+    // --- Video details and comments ---
+    const detailsCache = new Map();
+    function fetchVideoDetails(videoId) {
+      if (!detailsCache.has(videoId)) {
+        detailsCache.set(videoId, fetchInvidious('/api/v1/videos/' + encodeURIComponent(videoId))
+          .then(r => r.data)
+          .catch(() => { detailsCache.delete(videoId); return null; }));
+      }
+      return detailsCache.get(videoId);
+    }
+
+    function richText(text) {
+      return linkify(text || '').replace(/(^|[\s(])((?:\d{1,2}:)?\d{1,2}:\d{2})(?=$|[\s).,])/gm,
+        (m, before, time) => before + '<button class="stamp" data-seek="' + time.split(':').reduce((t, n) => t * 60 + Number(n), 0) + '">' + time + '</button>');
+    }
+
+    function commentHtml(c, videoId) {
+      const replies = c.replies && c.replies.continuation;
+      return `<div class="comment">
+        <div class="channel-avatar comment-pic" data-id="${escapeHtml(c.authorId)}" data-name="${escapeHtml((c.author || '').replace(/^@/, ''))}" data-pic="${escapeHtml(pickThumb(c.authorThumbnails))}"></div>
+        <div class="comment-body">
+          ${c.isPinned ? '<div class="pinned"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg> Pinned</div>' : ''}
+          <div class="comment-head"><button class="${c.authorIsChannelOwner ? 'owner' : ''}" data-channel="${escapeHtml(c.authorId)}">${escapeHtml(c.author)}</button>
+            <span>${escapeHtml(c.publishedText || '')}${c.isEdited ? ' (edited)' : ''}</span></div>
+          <div class="comment-text">${richText(c.content)}</div>
+          <div class="comment-foot"><button data-vote aria-label="Like"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-like"/></svg></button><span>${c.likeCount ? formatCompact(c.likeCount) : ''}</span><button class="dislike" data-vote aria-label="Dislike"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-like"/></svg></button>${c.creatorHeart ? '<span class="heart" title="Hearted by the creator">♥</span>' : ''}</div>
+          ${replies ? `<button class="link-btn" data-more="${escapeHtml(replies)}" data-video="${escapeHtml(videoId)}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron"/></svg>${c.replies.replyCount || ''} ${c.replies.replyCount === 1 ? 'reply' : 'replies'}</button>` : ''}
+        </div>
+      </div>`;
+    }
+
+    function fillCommentPics(root) {
+      root.querySelectorAll('.comment-pic:not([data-channel-id])').forEach(el =>
+        setAvatar(el, el.dataset.name, el.dataset.id, el.dataset.pic ? [{ url: el.dataset.pic }] : null));
+    }
+
+    async function fetchComments(videoId, sort, continuation) {
+      let query = '?sort_by=' + sort;
+      if (continuation) query += '&continuation=' + encodeURIComponent(continuation);
+      const { data } = await fetchInvidious('/api/v1/comments/' + encodeURIComponent(videoId) + query);
+      return data;
+    }
+
+    function commentsPage(data, videoId) {
+      return (data.comments || []).map(c => commentHtml(c, videoId)).join('')
+        + (data.continuation ? `<button class="link-btn" data-more="${escapeHtml(data.continuation)}" data-video="${escapeHtml(videoId)}">Show more</button>` : '');
+    }
+
+    async function renderComments(box, videoId, sort = 'top') {
+      box.dataset.video = videoId;
+      box.dataset.sort = sort;
+      box.innerHTML = '<p class="muted">Loading comments...</p>';
+      try {
+        const data = await fetchComments(videoId, sort);
+        if (box.dataset.video !== videoId || box.dataset.sort !== sort) return;
+        box.innerHTML = `<div class="comments-head"><h3>${data.commentCount ? data.commentCount.toLocaleString() + ' ' : ''}Comments</h3>
+          <details class="sort"><summary>☰ Sort by</summary><div><button class="${sort === 'top' ? 'current' : ''}" data-sort="top">Top comments</button><button class="${sort === 'new' ? 'current' : ''}" data-sort="new">Newest first</button></div></details></div>`
+          + (commentsPage(data, videoId) || '<p class="muted">No comments.</p>');
+        fillCommentPics(box);
+      } catch (e) {
+        if (box.dataset.video === videoId) box.innerHTML = '<p class="muted">Comments could not be loaded.</p><button class="link-btn" data-sort="' + sort + '">Try again</button>';
+      }
+    }
+
+    async function loadMoreComments(button) {
+      const box = button.closest('[data-sort]:not(button)');
+      button.disabled = true;
+      try {
+        const data = await fetchComments(button.dataset.video, box ? box.dataset.sort : 'top', button.dataset.more);
+        const holder = document.createElement('div');
+        holder.className = button.closest('.comment') ? 'replies' : '';
+        holder.innerHTML = commentsPage(data, button.dataset.video);
+        button.replaceWith(holder);
+        fillCommentPics(holder);
+      } catch (e) {
+        button.disabled = false;
+        toast('Could not load more.');
+      }
+    }
+
+    // --- Lists of videos ---
+    function videoMeta(v) {
+      if (v.liveNow) return v.viewCount ? formatViews(v.viewCount).replace(' views', ' watching') : 'Live now';
+      return [v.viewCount ? formatViews(v.viewCount) : '', timeAgoText(v.publishedText, v.published)].filter(Boolean).join(' \u2022 ');
+    }
+    function cardHtml(v) {
+      const dur = formatDuration(v.lengthSeconds);
+      return `<article class="card" data-video-id="${escapeHtml(v.videoId)}" tabindex="0" role="button" aria-label="Play ${escapeHtml(v.title)}">
+        <div class="thumb-wrap"><img src="${escapeHtml(thumbUrl(v))}" alt="" loading="lazy">${v.liveNow ? '<span class="duration live">LIVE</span>' : dur ? `<span class="duration">${dur}</span>` : ''}</div>
+        <div class="card-meta">
+          <button class="channel-avatar" data-channel="${escapeHtml(v.authorId)}" data-name="${escapeHtml(v.author)}" title="${escapeHtml(v.author)}"></button>
+          <div class="card-text">
+            <h3 class="card-title" title="${escapeHtml(v.title)}">${escapeHtml(v.title)}</h3>
+            <button class="card-channel" data-channel="${escapeHtml(v.authorId)}">${escapeHtml(v.author)}</button>
+            <div class="card-stats">${escapeHtml(videoMeta(v))}</div>
+          </div>
+          <button class="card-menu" data-menu="${escapeHtml(v.videoId)}" aria-label="More options"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dots"/></svg></button>
+        </div>
+      </article>`;
+    }
+    function fillAvatars(root) {
+      root.querySelectorAll('.card .channel-avatar').forEach(el => setAvatar(el, el.dataset.name, el.dataset.channel));
+    }
+
+    // --- Share, save and menus ---
+    function openModal(html, closeLabel = 'Close') {
+      $('modalBox').innerHTML = html + (closeLabel ? '<button class="link-btn" data-close>' + closeLabel + '</button>' : '');
+      $('modal').classList.add('open');
+    }
+    function closeModal() { $('modal').classList.remove('open'); }
+
+    function shareVideo(v, isShort) {
+      const link = isShort ? 'https://www.youtube.com/shorts/' + v.videoId : 'https://youtu.be/' + v.videoId;
+      openModal(`<h3>Share</h3><input id="shareLink" readonly value="${escapeHtml(link)}">
+        <button class="pill" id="copyLink">Copy link</button>${navigator.share ? ' <button class="pill" id="nativeShare">More apps</button>' : ''}<br>`);
+      $('copyLink').onclick = async () => {
+        try { await navigator.clipboard.writeText(link); }
+        catch (e) { $('shareLink').select(); if (!document.execCommand('copy')) return toast('Press Ctrl+C to copy.'); }
+        toast('Link copied');
+      };
+      if (navigator.share) $('nativeShare').onclick = () => navigator.share({ title: v.title, url: link }).catch(() => {});
+    }
+
+    function saveDialog(v) {
+      openModal(`<h3>Save video</h3>
+        <label><input type="checkbox" data-list="later" ${has('later', v.videoId) ? 'checked' : ''}> Watch later</label>
+        ${saved.playlists.map((p, i) => `<label><input type="checkbox" data-list="${i}" ${p.videos.some(x => x.videoId === v.videoId) ? 'checked' : ''}> ${escapeHtml(p.name)}</label>`).join('')}
+        <button class="pill" id="createList">${ICON_ADD}<span>New playlist</span></button><br>`, 'Done');
+      $('modalBox').querySelectorAll('[data-list]').forEach(box => box.onchange = () => {
+        if (box.dataset.list === 'later') { toggleSaved('later', v); return; }
+        const p = saved.playlists[box.dataset.list];
+        p.videos = p.videos.filter(x => x.videoId !== v.videoId);
+        if (box.checked) p.videos.unshift(slim(v));
+        store('playlists');
+      });
+      $('createList').onclick = () => playlistDialog({ video: v });
+    }
+
+    const ICON_ADD = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-save"/></svg>';
+
+    // Creates a playlist, or edits the one at `index`
+    function playlistDialog({ video, index } = {}) {
+      const list = index === undefined ? null : saved.playlists[index];
+      openModal(`<h3>${list ? 'Edit playlist' : 'New playlist'}</h3>
+        <form id="listForm">
+          <label class="field">Title<input id="listName" maxlength="150" autocomplete="off" value="${escapeHtml(list ? list.name : '')}"><small id="listCount"></small></label>
+          <label class="field">Description<textarea id="listDesc" maxlength="1000" rows="3">${escapeHtml(list ? list.description || '' : '')}</textarea></label>
+          <div class="dialog-actions"><button type="button" class="pill" data-close>Cancel</button><button class="pill on" id="listSubmit">${list ? 'Save' : 'Create'}</button></div>
+        </form>`, '');
+      const check = () => {
+        $('listCount').textContent = $('listName').value.length + '/150';
+        $('listSubmit').disabled = !$('listName').value.trim();
+      };
+      $('listName').oninput = check;
+      check();
+      $('listName').focus();
+      $('listForm').onsubmit = (e) => {
+        e.preventDefault();
+        const name = $('listName').value.trim();
+        if (!name) return;
+        const description = $('listDesc').value.trim();
+        if (list) Object.assign(list, { name, description });
+        else saved.playlists.push({ name, description, videos: video ? [slim(video)] : [] });
+        store('playlists');
+        closeModal();
+        toast(list ? 'Playlist updated' : 'Playlist created');
+        if (list) openPage('playlist-' + index);
+        else if (!video) openPage('playlists');
+      };
+    }
+
+    function playlistGrid() {
+      return `<h2>Playlists</h2><button class="pill" data-new-list>${ICON_ADD}<span>New playlist</span></button>`
+        + (saved.playlists.length ? `<div class="feed">${saved.playlists.map((p, i) => `<button class="list-tile" data-open-list="${i}">
+          <div class="thumb-wrap">${p.videos.length ? `<img src="${escapeHtml(thumbUrl(p.videos[0]))}" alt="">` : ''}<span class="duration">${p.videos.length} video${p.videos.length === 1 ? '' : 's'}</span></div>
+          <h3 class="card-title">${escapeHtml(p.name)}</h3></button>`).join('')}</div>` : '<p class="muted">No playlists yet.</p>');
+    }
+
+    // --- Subscriptions ---
+    const isSubbed = id => saved.subs.some(c => c.id === id);
+    function paintSubscribe(button, id, name) {
+      button.dataset.sub = id || '';
+      button.dataset.name = name || '';
+      button.hidden = !id;
+      button.textContent = isSubbed(id) ? 'Subscribed' : 'Subscribe';
+      button.classList.toggle('on', isSubbed(id));
+    }
+    function toggleSubscribe(id, name) {
+      if (!id) return;
+      if (isSubbed(id)) saved.subs = saved.subs.filter(c => c.id !== id);
+      else saved.subs.push({ id, name });
+      store('subs');
+      document.querySelectorAll('[data-sub="' + CSS.escape(id) + '"]').forEach(b => paintSubscribe(b, id, name));
+      toast(isSubbed(id) ? 'Subscribed to ' + name : 'Unsubscribed from ' + name);
+      renderSubList();
+    }
+    function renderSubList() {
+      $('subList').innerHTML = saved.subs.map(c => `<div class="nav-item" data-channel="${escapeHtml(c.id)}">
+        <div class="channel-avatar small" data-name="${escapeHtml(c.name)}"></div><span>${escapeHtml(c.name)}</span></div>`).join('');
+      $('subList').querySelectorAll('.channel-avatar').forEach((el, i) => setAvatar(el, saved.subs[i].name, saved.subs[i].id));
+      $('subSection').hidden = !saved.subs.length;
+    }
+
+    async function channelVideos(id, name, tab) {
+      const { data } = await fetchInvidious('/api/v1/channels/' + encodeURIComponent(id) + '/' + tab);
+      return (data.videos || []).map(v => normalizeVideo({ ...v, author: v.author || name, authorId: v.authorId || id, isShort: tab === 'shorts' }));
+    }
+    async function latestFromSubs() {
+      const results = await Promise.allSettled(saved.subs.map(c => channelVideos(c.id, c.name, 'videos')));
+      if (results.length && results.every(r => r.status === 'rejected')) throw new Error('unreachable');
+      return results.flatMap(r => r.status === 'fulfilled' ? r.value.slice(0, 12) : []).sort((a, b) => b.published - a.published);
+    }
+
+    // --- Live streams ---
+    async function fetchLive() {
+      const results = await Promise.allSettled(['live', 'news live', 'gaming live', 'music live'].map(q =>
+        fetchInvidious('/api/v1/search?q=' + encodeURIComponent(q) + '&type=video&features=live')));
+      if (results.every(r => r.status === 'rejected')) throw new Error('unreachable');
+      const streams = new Map();
+      results.forEach(r => {
+        if (r.status !== 'fulfilled' || !Array.isArray(r.value.data)) return;
+        // Keep only videos the server says are on air right now
+        r.value.data.filter(v => v.videoId && v.liveNow).forEach(v => streams.set(v.videoId, normalizeVideo(v)));
+      });
+      return [...streams.values()].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+    }
+
+    // --- Pages: subscriptions, history, playlists, you ---
+    function section(title, videos, empty) {
+      return `<h2>${escapeHtml(title)}</h2>` + (videos.length ? `<div class="feed">${videos.map(cardHtml).join('')}</div>` : `<p class="muted">${empty}</p>`);
+    }
+    function setPage(html) {
+      $('pageView').innerHTML = html;
+      fillAvatars($('pageView'));
+    }
+    async function openPage(name) {
+      showView('page');
+      setRoute('#page=' + name);
+      highlight(name);
+      const token = viewToken;
+      if (name === 'subscriptions') {
+        if (!saved.subs.length) return setPage(section('Subscriptions', [], 'Subscribe to a channel and its newest videos show up here.'));
+        setPage('<h2>Subscriptions</h2><p class="muted">Loading...</p>');
+        try {
+          const videos = await latestFromSubs();
+          if (token === viewToken) setPage(section('Latest from your subscriptions', videos, 'No videos found.'));
+        } catch (e) {
+          if (token === viewToken) setPage(section('Subscriptions', [], 'Could not reach the video servers.'));
+        }
+      } else if (name === 'live') {
+        setPage('<h2>Live</h2><p class="muted">Finding live streams...</p>');
+        try {
+          const videos = await fetchLive();
+          if (token !== viewToken) return;
+          setPage('<button class="pill" id="refreshLive">Refresh</button>' + section('Live now', videos, 'No live streams found right now.'));
+          $('refreshLive').onclick = () => openPage('live');
+        } catch (e) {
+          if (token !== viewToken) return;
+          setPage(section('Live', [], 'Could not load live streams.') + '<button class="pill" id="refreshLive">Try again</button>');
+          $('refreshLive').onclick = () => openPage('live');
+        }
+      } else if (name === 'history') {
+        setPage('<button class="pill" data-clear>Clear history and reset recommendations</button>' + section('Watch history', saved.history, 'Nothing watched yet.'));
+      } else if (name === 'watchlater') {
+        setPage(section('Watch later', saved.later, 'Use Save on a video to add it here.'));
+      } else if (name === 'liked') {
+        setPage(section('Liked videos', saved.liked, 'Videos you like show up here.'));
+      } else {
+        const index = name.startsWith('playlist-') ? Number(name.slice(9)) : -1;
+        const list = saved.playlists[index];
+        if (list) {
+          setPage(`<h2>${escapeHtml(list.name)}</h2><p class="muted about">${escapeHtml(list.description || '')}</p>
+            <button class="pill" data-edit-list="${index}">Edit</button> <button class="pill" data-delete-list="${index}">Delete</button>`
+            + (list.videos.length ? `<div class="feed">${list.videos.map(v => `<div>${cardHtml(v)}<button class="link-btn" data-remove="${escapeHtml(v.videoId)}" data-from="${index}">Remove from playlist</button></div>`).join('')}</div>`
+              : '<p class="muted">Use Save on a video to add it here.</p>'));
+        } else if (name === 'you') {
+          setPage(section('History', saved.history.slice(0, 8), 'Nothing watched yet.') + section('Watch later', saved.later.slice(0, 8), 'Nothing saved.')
+            + section('Liked videos', saved.liked.slice(0, 8), 'Nothing liked.') + playlistGrid());
+        } else {
+          setPage(playlistGrid());
+        }
+      }
+    }
+
+    // --- Channel page ---
+    async function channelExtras(id, name) {
+      const extra = {};
+      try {
+        const { data } = await fetchInvidious('/api/v1/search?type=channel&q=' + encodeURIComponent(name));
+        const hit = data.find(c => c.authorId === id);
+        if (hit) { extra.handle = hit.channelHandle; extra.videoCount = hit.videoCount; }
+      } catch (e) {}
+      if (YOUTUBE_API_KEY) {
+        try {
+          const d = await fetchJson('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=' + encodeURIComponent(id) + '&key=' + YOUTUBE_API_KEY);
+          extra.handle = d.items[0].snippet.customUrl || extra.handle;
+          extra.videoCount = Number(d.items[0].statistics.videoCount) || extra.videoCount;
+        } catch (e) {}
+      }
+      return extra;
+    }
+
+    // Links are taken from the bio, since the channel data has no separate link list.
+    function bioLinks(text) {
+      const found = (text || '').match(/(?:https?:\/\/|www\.|\b(?:twitch\.tv|instagram\.com|twitter\.com|x\.com|tiktok\.com|discord\.gg)\/)[^\s<>"]+/gi) || [];
+      return [...new Set(found.map(u => u.replace(/[.,)!]+$/, '')).map(u => /^https?:/i.test(u) ? u : 'https://' + u))];
+    }
+    function linkName(url) {
+      const host = url.split('/')[2].replace(/^www\./, '');
+      const names = { 'twitch.tv': 'Twitch', 'instagram.com': 'Instagram', 'twitter.com': 'Twitter', 'x.com': 'X', 'tiktok.com': 'TikTok', 'discord.gg': 'Discord', 'youtube.com': 'YouTube' };
+      return names[host] || host;
+    }
+    function linkAnchor(url, label) {
+      return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+    }
+
+    function aboutDialog(info, extra) {
+      const rows = [extra.handle, info.subCount ? formatCompact(info.subCount) + ' subscribers' : '',
+        extra.videoCount ? extra.videoCount.toLocaleString() + ' videos' : '',
+        info.totalViews ? Number(info.totalViews).toLocaleString() + ' views' : '',
+        info.joined > 0 ? 'Joined ' + new Date(info.joined * 1000).toLocaleDateString('en-US', { dateStyle: 'medium' }) : ''].filter(Boolean);
+      openModal(`<h3>About</h3><div class="about">${linkify(info.description || 'No description.')}</div>
+        ${bioLinks(info.description).map(u => `<p class="about">${linkAnchor(u, linkName(u))}</p>`).join('')}
+        ${rows.map(r => `<p class="muted">${escapeHtml(r)}</p>`).join('')}`);
+    }
+
+    function playlistTiles(lists) {
+      return lists.length ? `<div class="feed">${lists.map(p => `<button class="list-tile" data-yt-list="${escapeHtml(p.playlistId)}">
+        <div class="thumb-wrap"><img src="${escapeHtml(directImage(p.playlistThumbnail || ''))}" alt="" loading="lazy"><span class="duration">${Number(p.videoCount) || 0} videos</span></div>
+        <h3 class="card-title">${escapeHtml(p.title)}</h3></button>`).join('')}</div>` : '';
+    }
+
+    function postHtml(p) {
+      const a = p.attachment || {};
+      const image = a.imageThumbnails || a.images?.[0];
+      const pic = image ? pickThumb([...image].reverse()) : '';
+      return `<article class="post"><strong>${escapeHtml(p.author)}</strong> <span class="muted">${escapeHtml(p.publishedText || '')}</span>
+        <div class="about">${linkify(p.content || '')}</div>
+        ${pic ? `<img src="${escapeHtml(pic)}" alt="" referrerpolicy="no-referrer">` : ''}
+        ${a.type === 'video' && a.videoId ? `<div class="feed">${cardHtml(normalizeVideo(a))}</div>` : ''}
+        <div class="muted">${formatCompact(p.likeCount || 0)} likes</div></article>`;
+    }
+
+    async function channelTab(id, name, tab, query) {
+      const base = '/api/v1/channels/' + encodeURIComponent(id);
+      if (tab === 'videos' || tab === 'shorts') {
+        const videos = await channelVideos(id, name, tab);
+        return videos.length ? `<div class="feed">${videos.map(cardHtml).join('')}</div>` : '';
+      }
+      if (tab === 'playlists') return playlistTiles((await fetchInvidious(base + '/playlists')).data.playlists || []);
+      if (tab === 'posts') return ((await fetchInvidious(base + '/community')).data.comments || []).map(postHtml).join('');
+      if (!query) return '';
+      const { data } = await fetchInvidious(base + '/search?q=' + encodeURIComponent(query));
+      const items = Array.isArray(data) ? data : data.videos || [];
+      const videos = items.filter(v => v.videoId).map(normalizeVideo);
+      return (videos.length ? `<div class="feed">${videos.map(cardHtml).join('')}</div>` : '') + playlistTiles(items.filter(v => v.playlistId));
+    }
+
+    async function openChannel(id) {
+      if (!id) return;
+      showView('page');
+      setRoute('#channel=' + id);
+      const token = viewToken;
+      setPage('<p class="muted">Loading channel...</p>');
+      const info = await fetchInvidious('/api/v1/channels/' + encodeURIComponent(id)).then(r => r.data).catch(() => null);
+      if (token !== viewToken) return;
+      if (!info) return setPage('<p class="muted">This channel could not be loaded.</p>');
+      const extra = {};
+      const links = bioLinks(info.description);
+      const banner = pickThumb([...(info.authorBanners || [])].slice(0, 1));
+      setPage(`${banner ? `<img class="banner" src="${escapeHtml(banner)}" alt="" referrerpolicy="no-referrer">` : ''}
+        <div class="channel-head"><div class="channel-avatar big" id="channelPic"></div>
+          <div class="channel-info"><h1>${escapeHtml(info.author)}${info.authorVerified ? ' <span class="badge" title="Verified">✓</span>' : ''}</h1>
+            <div class="channel-stats" id="channelStats"></div>
+            ${info.description ? `<button class="bio" id="channelBio"><span>${escapeHtml(info.description.replace(/\s+/g, ' '))}</span><b>...more</b></button>` : ''}
+            ${links.length ? `<div class="channel-links"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg> ${linkAnchor(links[0], linkName(links[0]))}${links.length > 1 ? ` <button id="moreLinks">and ${links.length - 1} more link${links.length > 2 ? 's' : ''}</button>` : ''}</div>` : ''}
+            <button class="subscribe-btn" id="channelSub"></button></div></div>
+        <div class="tabs">${['videos', 'shorts', 'playlists', 'posts'].map(t => `<button class="chip" data-tab="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}
+          <form id="channelSearch"><button aria-label="Search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg></button><input placeholder="Search" aria-label="Search this channel" autocomplete="off"></form></div>
+        <div id="channelBody"></div>`);
+      const stats = () => {
+        $('channelStats').innerHTML = [extra.handle ? `<b>${escapeHtml(extra.handle)}</b>` : '',
+          info.subCount ? `<span title="Subscribers"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-people"/></svg> ${formatCompact(info.subCount)}</span>` : '',
+          extra.videoCount ? `<span title="Videos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-videos"/></svg> ${extra.videoCount.toLocaleString()}</span>` : ''].join('');
+      };
+      stats();
+      channelExtras(id, info.author).then(found => { if (token === viewToken) { Object.assign(extra, found); stats(); } });
+      setAvatar($('channelPic'), info.author, id, info.authorThumbnails);
+      paintSubscribe($('channelSub'), id, info.author);
+      if ($('channelBio')) $('channelBio').onclick = () => aboutDialog(info, extra);
+      if ($('moreLinks')) $('moreLinks').onclick = () => aboutDialog(info, extra);
+
+      let request = 0;
+      const show = async (tab, query) => {
+        const mine = ++request;
+        const body = $('channelBody');
+        $('pageView').querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        body.innerHTML = '<p class="muted">Loading...</p>';
+        let html;
+        try { html = await channelTab(id, info.author, tab, query) || '<p class="muted">Nothing here.</p>'; }
+        catch (e) { html = '<p class="muted">This tab could not be loaded.</p>'; }
+        if (token !== viewToken || mine !== request) return;
+        body.innerHTML = html;
+        fillAvatars(body);
+        body.querySelectorAll('[data-yt-list]').forEach(b => b.onclick = async () => {
+          const current = ++request;
+          body.innerHTML = '<p class="muted">Loading...</p>';
+          try {
+            const { data } = await fetchInvidious('/api/v1/playlists/' + encodeURIComponent(b.dataset.ytList));
+            if (token !== viewToken || current !== request) return;
+            body.innerHTML = `<h2>${escapeHtml(data.title)}</h2><div class="feed">${data.videos.map(v => cardHtml(normalizeVideo(v))).join('')}</div>`;
+            fillAvatars(body);
+          } catch (e) { if (current === request) body.innerHTML = '<p class="muted">This playlist could not be loaded.</p>'; }
+        });
+      };
+      $('pageView').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => show(b.dataset.tab));
+      $('channelSearch').onsubmit = e => { e.preventDefault(); const input = e.target.querySelector('input'); const q = input.value.trim(); if (q) show('search', q); else input.focus(); };
+      show('videos');
+    }
+
+    // --- Watch page ---
+    let watching = null;
+    // --- Endless lists ---
+    // Keeps pulling new videos from search pages and related videos until those sources run dry.
+    function videoSource({ queries = [], ids = [], seen = new Set(), ranked = true, live = false }) {
+      const jobs = [...ids.map(id => ({ id })), ...queries.map(q => ({ q, page: 1 }))];
+      const expanded = new Set(ids);
+      let failures = 0;
+      return {
+        get done() { return !jobs.length || failures >= 3; },
+        retry() { failures = 0; },
+        async next() {
+          const batch = jobs.splice(0, 3);
+          const results = await Promise.allSettled(batch.map(job => within(job.q
+            ? searchVideos(job.q, job.page, live ? '&features=live' : '').then(list => live ? list.filter(v => v.liveNow) : list)
+            : fetchVideoDetails(job.id).then(d => { if (!d) throw new Error('unavailable'); return (d.recommendedVideos || []).map(normalizeVideo); }), 12000)));
+          const found = [];
+          const related = new Map();
+          results.forEach((r, i) => {
+            const job = batch[i];
+            if (r.status !== 'fulfilled') {
+              job.tries = (job.tries || 0) + 1;
+              if (job.tries < 3) jobs.push(job);
+              return;
+            }
+            const fresh = r.value.filter(v => v.videoId && !seen.has(v.videoId));
+            fresh.forEach(v => { seen.add(v.videoId); found.push(v); if (job.id) related.set(v.videoId, 1); });
+            if (job.q && fresh.length) jobs.push({ q: job.q, page: job.page + 1 });
+          });
+          failures = results.every(r => r.status === 'rejected') ? failures + 1 : 0;
+          // Branch out from new videos so the list does not stop when the searches end.
+          if (ranked) found.slice(0, 2).forEach(v => { if (!expanded.has(v.videoId)) { expanded.add(v.videoId); jobs.push({ id: v.videoId }); } });
+          return ranked ? rank(found, related) : found;
+        }
+      };
+    }
+
+    function homeQueries(first) {
+      const favourites = [...buildProfile().topics].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+      return [...new Set([...(first ? [first] : []), ...taste.searches.slice(0, 5), ...favourites,
+        ...saved.subs.slice(-6).map(c => c.name), 'music', 'gaming', 'news', 'podcast', 'comedy', 'sports', 'cooking', 'technology', 'movies', 'vlog'])];
+    }
+
+    // One controller per list: draws cards in chunks as the end of the list comes into view.
+    function endless({ box, items = [], source, html, limit = Infinity, chunk, added }) {
+      const end = document.createElement('div');
+      end.className = 'list-end';
+      box.after(end);
+      let count = 0, busy = false, dead = false;
+      const near = () => end.offsetParent !== null && end.getBoundingClientRect().top < window.innerHeight + 900;
+      async function fill() {
+        if (busy || dead) return;
+        busy = true;
+        while (!dead && count < limit && near()) {
+          if (items.length < chunk && !source.done) {
+            end.textContent = 'Loading...';
+            items.push(...await source.next());
+            continue;
+          }
+          const next = items.splice(0, Math.min(chunk, limit - count));
+          if (!next.length) break;
+          count += next.length;
+          box.insertAdjacentHTML('beforeend', next.map(html).join(''));
+          added?.(next);
+        }
+        busy = false;
+        if (dead) return;
+        if (count >= limit || (source.done && !items.length)) {
+          end.textContent = source.done && count < limit && !items.length ? 'No more videos.' : '';
+          if (count < limit && source.done) {
+            end.innerHTML = 'No more videos right now. <button class="link-btn">Try again</button>';
+            end.firstElementChild.onclick = () => { source.retry(); fill(); };
+          }
+        } else end.textContent = '';
+      }
+      window.addEventListener('scroll', fill, { passive: true });
+      window.addEventListener('resize', fill);
+      fill();
+      return { stop() { dead = true; window.removeEventListener('scroll', fill); window.removeEventListener('resize', fill); end.remove(); } };
+    }
+
+    let homeList = null, upNextList = null;
+
+    function startHomeList(videos, query, ranked) {
+      homeList?.stop();
+      const feed = $('feed');
+      feed.innerHTML = '';
+      const source = videoSource({
+        queries: ranked && !query ? homeQueries() : ranked ? [query, query + ' new', query + ' popular'] : [query],
+        ids: ranked && !query ? saved.history.slice(0, 5).map(v => v.videoId) : [],
+        seen: new Set(videos.map(v => v.videoId)), ranked
+      });
+      allVideos = [...videos];
+      let drawn = 0;
+      homeList = endless({
+        box: feed, items: [...videos], source, html: cardHtml, chunk: 24,
+        added: next => {
+          fillAvatars(feed);
+          if (drawn) allVideos.push(...next);
+          drawn += next.length;
+        }
+      });
+    }
+
+    // The Live filter stays on the home screen, like the other filters.
+    async function showLiveFilter() {
+      homeList?.stop();
+      const token = ++feedToken;
+      const feed = $('feed'), status = $('feedStatus');
+      setRoute('');
+      status.style.display = 'none';
+      feed.classList.remove('list');
+      feed.innerHTML = '<div class="skeleton"><div class="box"></div><div class="line"></div><div class="line short"></div></div>'.repeat(12);
+      let videos;
+      try { videos = await fetchLive(); }
+      catch (e) { videos = null; }
+      if (token !== feedToken) return;
+      if (!videos?.length) {
+        feed.innerHTML = '';
+        status.style.display = 'block';
+        status.className = 'status';
+        status.textContent = videos ? 'No live streams found right now.' : 'Could not load live streams. Click Live to try again.';
+        return;
+      }
+      allVideos = [...videos];
+      feed.innerHTML = '';
+      const source = videoSource({ queries: ['live', 'news live', 'gaming live', 'music live', 'sports live', 'podcast live'],
+        seen: new Set(videos.map(v => v.videoId)), ranked: false, live: true });
+      homeList = endless({ box: feed, items: [...videos], source, html: cardHtml, chunk: 24, added: () => fillAvatars(feed) });
+    }
+
+    function renderUpNext(videos, currentId) {
+      upNextList?.stop();
+      $('upNext').innerHTML = '';
+      const items = videos.filter(v => v.videoId !== currentId);
+      const title = findVideo(currentId).title || '';
+      const source = videoSource({
+        ids: [currentId, ...items.slice(0, 3).map(v => v.videoId)],
+        queries: homeQueries(title === 'Untitled' ? '' : title),
+        seen: new Set([currentId, ...items.map(v => v.videoId)])
+      });
+      upNextList = endless({ box: $('upNext'), items, source, limit: 200, chunk: 20, html: v => `
+        <div class="compact-card" data-video-id="${escapeHtml(v.videoId)}" role="button" tabindex="0">
+          <div class="compact-thumb"><img src="${escapeHtml(thumbUrl(v))}" alt="" loading="lazy">${v.lengthSeconds ? `<span class="duration">${formatDuration(v.lengthSeconds)}</span>` : ''}</div>
+          <div class="compact-info"><h4 class="compact-title">${escapeHtml(v.title)}</h4>
+            <div class="compact-meta">${escapeHtml(v.author)}</div><div class="compact-meta">${escapeHtml(videoMeta(v))}</div></div>
+        </div>` });
+    }
+
+    function paintLike() {
+      const liked = has('liked', watching.videoId);
+      const count = watching.likeCount ? (watching.likeCount + (liked ? 1 : 0)).toLocaleString('en-US') : (liked ? 'Liked' : 'Like');
+      $('likeCount').textContent = count;
+      $('likePill').classList.toggle('on', liked);
+      $('likePill').setAttribute('aria-pressed', liked);
+      if (liked) $('dislikePill').classList.remove('on');
+    }
+    function paintWatch(v) {
+      $('watchTitle').textContent = v.title;
+      $('watchChannel').textContent = v.author;
+      if (v.authorVerified) $('watchChannel').insertAdjacentHTML('beforeend', '<span class="verified" title="Verified">✔</span>');
+      $('watchChannel').dataset.channel = $('watchAvatar').dataset.channel = v.authorId || '';
+      setAvatar($('watchAvatar'), v.author, v.authorId, v.authorThumbnails);
+      paintSubscribe($('watchSubscribe'), v.authorId, v.author);
+      $('watchSubs').textContent = v.subCountText ? v.subCountText + ' subscribers' : '';
+      $('watchMeta').textContent = videoMeta(v);
+      $('watchDescText').innerHTML = richText(v.description);
+      paintLike();
+    }
+    async function openWatch(videoId) {
+      if (!videoId) return;
+      showView('watch');
+      setRoute('#watch=' + videoId);
+      currentVideoId = videoId;
+      watching = { ...findVideo(videoId) };
+      $('dislikePill').classList.remove('on');
+      const token = viewToken;
+      $('playerFrame').src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&rel=0&enablejsapi=1';
+      $('watchDesc').classList.remove('open');
+      $('descToggle').textContent = '...more';
+      paintWatch(watching);
+      renderUpNext(rank(allVideos), videoId);
+      hideLiveChat();
+      if (watching.liveNow) showLiveChat(videoId);
+      else renderComments($('comments'), videoId);
+      addHistory(watching);
+      const details = await fetchVideoDetails(videoId);
+      if (token !== viewToken) return;
+      if (!details) { $('watchDescText').textContent = 'The description could not be loaded.'; return; }
+      watching = { ...watching, ...details, videoId, publishedText: details.publishedText || watching.publishedText };
+      paintWatch(watching);
+      if (details.liveNow) showLiveChat(videoId);
+      else if (!$('liveChat').hidden) { hideLiveChat(); renderComments($('comments'), videoId); }   // stream has ended
+      addHistory(watching);
+      const related = (details.recommendedVideos || []).map(normalizeVideo);
+      if (related.length) renderUpNext(rank(related, new Map(related.map((v, i) => [v.videoId, 3 * (1 - i / related.length)]))), videoId);
+    }
+
+    // --- Shorts actions ---
+    let shortInfo = null;
+    function paintShortLike() {
+      const v = shortInfo, liked = has('liked', v.videoId);
+      $('shortLike').classList.toggle('on', liked);
+      $('shortLikes').textContent = v.likeCount ? (v.likeCount + (liked ? 1 : 0)).toLocaleString('en-US') : (liked ? 'Liked' : 'Like');
+    }
+    async function updateShortActions(v) {
+      shortInfo = { ...v, isShort: true };
+      addHistory(shortInfo);
+      paintSubscribe($('shortSubscribe'), v.authorId, v.author);
+      $('shortsChannel').dataset.channel = $('shortsAvatar').dataset.channel = v.authorId || '';
+      paintShortLike();
+      if ($('panel').classList.contains('open')) openPanel($('panel').dataset.kind);
+      const details = await fetchVideoDetails(v.videoId);
+      if (!details || !shortInfo || shortInfo.videoId !== v.videoId) return;
+      shortInfo = { ...shortInfo, likeCount: details.likeCount, description: details.description, viewCount: details.viewCount, published: details.published };
+      paintShortLike();
+      if ($('panel').classList.contains('open') && $('panel').dataset.kind === 'description') openPanel('description');
+    }
+    function openPanel(kind) {
+      const v = shortInfo;
+      if (!v) return;
+      $('panel').classList.add('open');
+      $('panel').dataset.kind = kind;
+      if (kind === 'comments') renderComments($('panelBody'), v.videoId);
+      else {
+        delete $('panelBody').dataset.sort;
+        delete $('panelBody').dataset.video;
+        $('panelBody').innerHTML = `<h3>${escapeHtml(v.title)}</h3><p class="muted">${escapeHtml(videoMeta(v))}</p>
+          <div class="about">${richText(v.description) || 'No description.'}</div>
+          <p><button class="pill" id="shortHide">Not interested</button> <button class="pill" id="shortBlock">Don't recommend this channel</button></p>`;
+        $('shortHide').onclick = () => { taste.hidden.push(v.videoId); saveTaste(); closePanel(); moveShort(1); toast('You will not be recommended this video'); };
+        $('shortBlock').onclick = () => {
+          if (v.authorId) taste.blocked.push(v.authorId);
+          saveTaste();
+          shorts.splice(shortIndex + 1, Infinity, ...shorts.slice(shortIndex + 1).filter(x => x.authorId !== v.authorId));
+          closePanel(); moveShort(1); toast('Channel removed from recommendations');
+        };
+      }
+    }
+    function closePanel() { $('panel').classList.remove('open'); }
+
+    // --- Notifications ---
+    async function toggleNotifications() {
+      const box = $('notifications');
+      if (box.classList.toggle('open') === false) return;
+      if (!saved.subs.length) { box.innerHTML = '<p class="muted">Subscribe to channels to see their new videos here.</p>'; return; }
+      box.innerHTML = '<p class="muted">Loading...</p>';
+      try {
+        const videos = (await latestFromSubs()).slice(0, 10);
+        box.innerHTML = videos.map(v => `<div class="compact-card" data-video-id="${escapeHtml(v.videoId)}" tabindex="0">
+          <div class="compact-thumb"><img src="${escapeHtml(thumbUrl(v))}" alt=""></div>
+          <div class="compact-info"><h4 class="compact-title">${escapeHtml(v.title)}</h4><div class="compact-meta">${escapeHtml(v.author)} • ${escapeHtml(timeAgoText(v.publishedText, v.published))}</div></div></div>`).join('') || '<p class="muted">Nothing new.</p>';
+      } catch (e) { box.innerHTML = '<p class="muted">Could not check for new videos.</p>'; }
+    }
+
+    // --- All clicks ---
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t.closest('#notifications, #bellBtn')) $('notifications').classList.remove('open');
+      const hit = sel => t.closest(sel);
+      let el;
+      if (t === $('modal') || hit('[data-close]')) return closeModal();
+      if (hit('#modal')) return;
+      if ((el = hit('[data-sub]'))) return toggleSubscribe(el.dataset.sub, el.dataset.name);
+      if ((el = hit('[data-seek]'))) {
+        const frame = el.closest('#panel') ? document.querySelector('#shortsPlayer iframe') : $('playerFrame');
+        if (frame) frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'seekTo', args: [Number(el.dataset.seek), true] }), '*');
+        return;
+      }
+      if ((el = hit('[data-vote]'))) {
+        const on = !el.classList.contains('on');
+        el.parentElement.querySelectorAll('[data-vote]').forEach(x => x.classList.remove('on'));
+        el.classList.toggle('on', on);
+        return;
+      }
+      if ((el = hit('[data-more]'))) return loadMoreComments(el);
+      if ((el = hit('[data-sort]')) && el.tagName === 'BUTTON') {
+        const box = el.closest('#comments, #panelBody');
+        return renderComments(box, box.dataset.video, el.dataset.sort);
+      }
+      if ((el = hit('[data-menu]'))) {
+        const v = findVideo(el.dataset.menu);
+        openModal(`<h3>${escapeHtml(v.title)}</h3><button class="pill" id="menuSave">Save</button> <button class="pill" id="menuShare">Share</button><br>
+          <button class="link-btn" id="menuHide">Not interested</button><br>
+          ${v.authorId ? '<button class="link-btn" id="menuBlock">Don\'t recommend this channel</button><br>' : ''}`);
+        const card = el.closest('.card, .compact-card');
+        $('menuHide').onclick = () => { taste.hidden.push(v.videoId); saveTaste(); card?.remove(); closeModal(); toast('You will not be recommended this video'); };
+        if ($('menuBlock')) $('menuBlock').onclick = () => {
+          taste.blocked.push(v.authorId); saveTaste(); closeModal(); toast('Channel removed from recommendations');
+          document.querySelectorAll('#feed .card [data-channel="' + CSS.escape(v.authorId) + '"]').forEach(x => x.closest('.card').remove());
+        };
+        $('menuSave').onclick = () => saveDialog(v);
+        $('menuShare').onclick = () => shareVideo(v, v.isShort);
+        return;
+      }
+      if (hit('[data-clear]')) { saved.history = []; store('history'); Object.assign(taste, { watched: {}, searches: [], hidden: [], blocked: [], shown: {} }); saveTaste(); return openPage('history'); }
+      if (hit('[data-new-list]')) return playlistDialog();
+      if ((el = hit('[data-open-list]'))) return openPage('playlist-' + el.dataset.openList);
+      if ((el = hit('[data-edit-list]'))) return playlistDialog({ index: Number(el.dataset.editList) });
+      if ((el = hit('[data-remove]'))) {
+        const list = saved.playlists[el.dataset.from];
+        list.videos = list.videos.filter(v => v.videoId !== el.dataset.remove);
+        store('playlists');
+        return openPage('playlist-' + el.dataset.from);
+      }
+      if ((el = hit('[data-delete-list]'))) {
+        if (confirm('Delete this playlist?')) { saved.playlists.splice(el.dataset.deleteList, 1); store('playlists'); openPage('playlists'); }
+        return;
+      }
+      if ((el = hit('[data-channel]'))) { $('notifications').classList.remove('open'); return openChannel(el.dataset.channel); }
+      if ((el = hit('[data-video-id]'))) { $('notifications').classList.remove('open'); return openWatch(el.dataset.videoId); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeModal(); closePanel(); }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-video-id]')) { e.preventDefault(); openWatch(e.target.dataset.videoId); }
+    });
+
+    $('likePill').addEventListener('click', () => { toggleSaved('liked', watching); $('dislikePill').classList.remove('on'); paintLike(); });
+    $('dislikePill').addEventListener('click', () => {
+      if ($('dislikePill').classList.toggle('on') && has('liked', watching.videoId)) { toggleSaved('liked', watching); paintLike(); }
+    });
+    $('shareBtn').addEventListener('click', () => shareVideo(watching));
+    $('saveBtn').addEventListener('click', () => saveDialog(watching));
+    $('descToggle').addEventListener('click', () => {
+      $('descToggle').textContent = $('watchDesc').classList.toggle('open') ? 'Show less' : '...more';
+    });
+    $('shortLike').addEventListener('click', () => { toggleSaved('liked', shortInfo); paintShortLike(); });
+    $('shortComments').addEventListener('click', () => openPanel('comments'));
+    $('shortAbout').addEventListener('click', () => openPanel('description'));
+    $('shortShare').addEventListener('click', () => shareVideo(shortInfo, true));
+    $('shortSave').addEventListener('click', () => saveDialog(shortInfo));
+    $('panelClose').addEventListener('click', closePanel);
+    $('bellBtn').addEventListener('click', toggleNotifications);
+    document.querySelector('.avatar').addEventListener('click', () => openPage('you'));
+
+    // --- Search suggestions and voice search ---
+    let suggestTimer;
+    $('searchInput').setAttribute('list', 'suggestions');
+    $('searchInput').addEventListener('input', () => {
+      clearTimeout(suggestTimer);
+      const q = $('searchInput').value.trim();
+      if (!q) return;
+      suggestTimer = setTimeout(async () => {
+        try {
+          const { data } = await fetchInvidious('/api/v1/search/suggestions?q=' + encodeURIComponent(q));
+          $('suggestions').innerHTML = (data.suggestions || []).map(s => `<option value="${escapeHtml(s)}">`).join('');
+        } catch (e) {}
+      }, 300);
+    });
+    document.querySelector('.mic-btn').addEventListener('click', () => {
+      const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Speech) return toast('Voice search is not supported in this browser.');
+      const listener = new Speech();
+      listener.onresult = (e) => { $('searchInput').value = e.results[0][0].transcript; handleSearch(); };
+      listener.onerror = () => toast('Could not hear you. Check microphone permission.');
+      listener.start();
+      toast('Listening...');
+    });
+
+    // --- Recommendations (runs only in this browser) ---
+    const taste = Object.assign({ watched: {}, searches: [], hidden: [], blocked: [], shown: {} }, load('taste', {}));
+    function saveTaste() {
+      const ids = Object.keys(taste.watched);
+      ids.slice(0, Math.max(0, ids.length - 300)).forEach(id => delete taste.watched[id]);
+      const seen = Object.keys(taste.shown);
+      seen.slice(0, Math.max(0, seen.length - 400)).forEach(id => delete taste.shown[id]);
+      try { localStorage.setItem('yt:taste', JSON.stringify(taste)); } catch (e) {}
+    }
+
+    const STOP = new Set('the a an and or of to in on for with is are was i you my we it this that how what why from at by be new official video videos full shorts live ft vs'.split(' '));
+    function words(text) {
+      return (String(text || '').toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || []).filter(w => !STOP.has(w));
+    }
+
+    // Turns your activity into weights for channels and topics. Newer activity counts more.
+    function buildProfile() {
+      const channels = new Map(), topics = new Map();
+      const add = (map, key, n) => { if (key) map.set(key, (map.get(key) || 0) + n); };
+      saved.history.forEach((v, i) => {
+        const part = taste.watched[v.videoId];   // fraction watched, if the player reported it
+        let w = part === undefined ? 0.6 : part < 0.1 ? -0.4 : 0.3 + part * 1.7;
+        if (has('liked', v.videoId)) w += 2;
+        if (has('later', v.videoId)) w += 1;
+        w *= Math.pow(0.97, i);
+        add(channels, v.authorId, w);
+        words(v.title).forEach(t => add(topics, t, w));
+      });
+      [...saved.liked, ...saved.later, ...saved.playlists.flatMap(p => p.videos)].forEach(v => {
+        add(channels, v.authorId, 0.8);
+        words(v.title).forEach(t => add(topics, t, 0.6));
+      });
+      taste.searches.forEach((q, i) => words(q).forEach(t => add(topics, t, 1.5 * Math.pow(0.9, i))));
+      return { channels, topics };
+    }
+
+    function scoreVideo(v, profile, related) {
+      const squash = x => Math.tanh(x / 3);   // stops one favourite from taking over
+      const t = words(v.title);
+      let score = 3 * squash(profile.channels.get(v.authorId) || 0)
+        + 3 * squash(t.reduce((sum, w) => sum + (profile.topics.get(w) || 0), 0) / Math.sqrt(t.length || 1))
+        + (isSubbed(v.authorId) ? 1.5 : 0)
+        + 1.2 * Math.min(related.get(v.videoId) || 0, 3)
+        + 0.25 * Math.log10((v.viewCount || 0) + 1);
+      if (v.published) score += 1.5 * Math.exp(-(Date.now() / 1000 - v.published) / (86400 * 14));
+      if ((taste.watched[v.videoId] || 0) > 0.8) score -= 6;
+      else if (has('history', v.videoId)) score -= 3;
+      score -= 0.35 * Math.min(taste.shown[v.videoId] || 0, 6);   // shown often but never opened
+      return score + Math.random() * 0.6;   // a little room for discovery
+    }
+
+    const allowed = v => v.videoId && !taste.hidden.includes(v.videoId) && !taste.blocked.includes(v.authorId);
+
+    function rank(videos, related = new Map()) {
+      const profile = buildProfile();
+      const unique = [...new Map(videos.filter(allowed).map(v => [v.videoId, v])).values()];
+      const sorted = unique.map(v => ({ v, s: scoreVideo(v, profile, related) })).sort((a, b) => b.s - a.s).map(x => x.v);
+      // Variety: at most two videos from one channel in each stretch of eight
+      const out = [];
+      while (sorted.length) {
+        const recent = out.slice(-7);
+        const i = sorted.findIndex(v => recent.filter(r => r.authorId === v.authorId).length < 2);
+        out.push(sorted.splice(Math.max(i, 0), 1)[0]);
+      }
+      return out;
+    }
+
+    const within = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
+
+    async function recommendedFeed() {
+      const popular = fetchFeed('popular');
+      const profile = buildProfile();
+      const related = new Map();
+      const sources = [];
+      // Videos YouTube lists as related to what you recently watched or liked
+      const seeds = [...new Set([...saved.liked.slice(0, 3), ...saved.history.slice(0, 5)].map(v => v.videoId))];
+      seeds.forEach(id => sources.push(fetchVideoDetails(id).then(d => (d?.recommendedVideos || []).map(r => {
+        related.set(r.videoId, (related.get(r.videoId) || 0) + 1);
+        return normalizeVideo(r);
+      }))));
+      saved.subs.slice(-8).forEach(c => sources.push(channelVideos(c.id, c.name, 'videos').then(v => v.slice(0, 6))));
+      const favourites = [...profile.topics].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+      [...new Set([...taste.searches.slice(0, 2), ...favourites])].forEach(q => sources.push(searchVideos(q).then(v => v.slice(0, 10))));
+
+      const results = await Promise.allSettled([popular, ...sources].map(p => within(p, 9000)));
+      const videos = results.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+      if (!videos.length) throw new Error('No videos available');
+      const feed = rank(videos, related);
+      feed.slice(0, 12).forEach(v => { taste.shown[v.videoId] = (taste.shown[v.videoId] || 0) + 1; });
+      saveTaste();
+      return feed;
+    }
+
+    // How much of each video was watched, as reported by the player
+    const durations = new Map();
+    function hideCaptions(frame) {
+      ['captions', 'cc'].forEach(m => frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: [m] }), '*'));
+    }
+    function listenTo(frame) {
+      frame?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*');
+    }
+    window.addEventListener('message', (e) => {
+      if (e.origin !== 'https://www.youtube-nocookie.com') return;
+      let info;
+      try { info = JSON.parse(e.data).info; } catch (err) { return; }
+      if (!info) return;
+      const short = document.querySelector('#shortsPlayer iframe');
+      if (short && e.source === short.contentWindow && info.playerState === 1) hideCaptions(short);
+      const id = info.videoData?.video_id
+        || (e.source === $('playerFrame').contentWindow ? currentVideoId : short && e.source === short.contentWindow ? shortInfo?.videoId : null);
+      if (!id) return;
+      if (info.duration) durations.set(id, info.duration);
+      if (info.currentTime === undefined || !durations.get(id)) return;
+      const part = Math.min(1, info.currentTime / durations.get(id));
+      if (short && e.source === short.contentWindow) $('shortBar').style.width = (part * 100) + '%';
+      if (part > (taste.watched[id] ?? -1) + 0.05) { taste.watched[id] = part; saveTaste(); }
+    });
+    $('playerFrame').addEventListener('load', () => listenTo($('playerFrame')));
+
+    // --- Live chat ---
+    // YouTube's own chat. It only loads when this page is served from a web address, not opened as a file.
+    function showLiveChat(videoId) {
+      const box = $('liveChat');
+      if (box.dataset.video === videoId) return;
+      box.dataset.video = videoId;
+      box.hidden = false;
+      $('comments').dataset.video = '';   // cancels any comments still loading
+      $('comments').replaceChildren();
+      const id = encodeURIComponent(videoId);
+      const popout = `<a class="link-btn" href="https://www.youtube.com/live_chat?is_popout=1&v=${id}" target="_blank" rel="noopener">Open chat in a new window</a>`;
+      box.innerHTML = location.hostname
+        ? `<iframe title="Live chat" src="https://www.youtube.com/live_chat?v=${id}&embed_domain=${encodeURIComponent(location.hostname)}&dark_theme=1"></iframe>${popout}`
+        : `<p class="muted">Live chat cannot be shown inside a page opened as a file.</p>${popout}`;
+    }
+    function hideLiveChat() {
+      const box = $('liveChat');
+      box.hidden = true;
+      box.dataset.video = '';
+      box.replaceChildren();
+    }
+
+    // --- Init ---
+    (function init() {
+      renderSubList();
+      const v = new URLSearchParams(location.search).get('v');
+      loadFeed('popular');
+      if (location.hash) route();
+      else if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) openWatch(v);
+    })();
+  </script>
+</body>
+</html>
+
